@@ -14,10 +14,10 @@ Never assume a tool name from an example. Inspect discovery results and input sc
 
 ## Configure a restricted sandbox
 
-1. In Business Central online, have the authorized administrator inspect **MCP Server Configurations**. Choose a dedicated sandbox configuration. Check the actual default and effective company. Keep edit tools blocked during initial discovery.
-2. Enable API tools for the required API page or query and version. Start with read access to a minimal test dataset. Review dynamic discovery and the read-only discovery setting, which can widen the available catalog. Disable unnecessary discovery and query capabilities for a fixed workflow.
+1. In Business Central online, have the authorized administrator inspect **Model Context Protocol (MCP) Server Configurations**. An active configuration is read-only, so deactivate it to edit. Choose a dedicated sandbox configuration. Check the actual default and effective company. Keep edit tools blocked during initial discovery.
+2. Enable API tools for the required API page or query and version. Start with read access to a minimal test dataset. Review **Dynamic Tool Mode** and **Discover Read-Only Objects**, which widen the available catalog. Disable unnecessary discovery and query capabilities for a fixed workflow.
 3. Obtain the configuration connection details through the supported UI. Register them using the host's supported connection flow, sign in with the intended identity and keep secrets outside project files. Confirm the effective environment and company in the session.
-4. Refresh tools. Exercise a bounded read and a negative test in a separate restricted role. Where writes are required, review **Unblock Edit Tools** and only the needed object-level operation. Treat **Allow Actions** independently from modification. Inspect every action's effects, including posting.
+4. Refresh tools. Exercise a bounded read and a negative test in a separate restricted role. Where writes are required, review **Unblock Edit Tools** and only the needed permission per API: Allow Read, Allow Create, Allow Modify, Allow Delete. Treat **Allow Actions** independently from modification. Inspect every action's effects, including posting.
 5. For on-premises or a different host, verify supported transports and capabilities independently. Do not transplant cloud configuration or invent an endpoint.
 
 ## Run a read request

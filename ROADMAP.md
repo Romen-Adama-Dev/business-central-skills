@@ -14,12 +14,17 @@ This started as a study project: how far can a single, lightweight skill take an
 
 ## Next: v0.3, deeper AL coverage
 
-- [ ] Symbol lookup: page controls and actions, enum values, permission set contents and report datasets.
-- [ ] Symbol lookup: implicit table events (insert, modify, delete, rename, validate) with ready-to-paste subscribers.
+- [x] Audit the earlier guides against Microsoft Learn and the Base Application source. See the [findings and the second evaluation](evals/results/2026-12-21-v0.3.md).
+- [x] Symbol lookup: page controls and actions, enum values, permission set contents and report datasets.
+- [x] Symbol lookup: platform table events (insert, modify, delete, rename, validate) with ready-to-paste subscribers.
+- [x] Permission helper: compare the objects an app declares with its permission sets and list the other tables it uses.
+- [x] Translation helper: report labels missing from each XLIFF target file.
+- [x] Upgrade guide: [worked example](skills/business-central/references/upgrade.md) with an upgrade tag and rerun cases. It compiles. The rerun was not executed on a server.
+- [x] Guides for [transactions](skills/business-central/references/transactions.md), [testing](skills/business-central/references/testing.md) and [performance](skills/business-central/references/performance.md).
+- [x] Repeat the evaluation with three draws per cell, blind grading and a second seeded app that the guides were not tuned on.
 - [ ] ID inventory: read ranges reserved by other apps from their packages, not only from local source.
-- [ ] Permission helper: list the tables an app touches and compare them with its permission sets.
-- [ ] Translation helper: report labels missing from each XLIFF target file.
-- [ ] Upgrade guide: worked example with an upgrade tag, a data transfer and a rerun test.
+- [ ] Permission helper: resolve what the included standard sets grant.
+- [ ] Run the upgrade example and the AL test facts in a container, and publish the output.
 - [ ] Report guide: worked example that adds a layout with a report extension and selects it for one run.
 - [ ] Spanish localization notes: SII, VeriFactu, IGIC and electronic invoicing touchpoints an extension must respect.
 

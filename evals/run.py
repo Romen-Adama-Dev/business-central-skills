@@ -9,11 +9,11 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 APP = HERE / "fixtures/app"
+APP2 = HERE / "fixtures/app2"
 SKILL = HERE.parent / "skills/business-central"
-GUIDES = [
-    "start", "engineering pitfalls evidence", "design evidence", "engineering", "mcp security", "mcp evidence",
-    "automation", "automation evidence", "pitfalls evidence", "toolchain", "engineering pitfalls", "engineering pitfalls evidence",
-]
+ALL_GUIDES = json.loads((HERE / "guides.json").read_text(encoding="utf-8"))
+GUIDES = ALL_GUIDES["v0.3"]
+CASES = len(GUIDES)
 MODELS = {"claude": "claude-sonnet-4-6", "codex": "gpt-6-luna"}
 
 
@@ -26,17 +26,17 @@ def listing(path):
     return path.name + "\n" + "\n".join(f"{i}: {s}" for i, s in enumerate(lines, 1))
 
 
-def prompt(case, enabled):
+def prompt(case, enabled, skill=SKILL, guides=GUIDES):
     requests = re.findall(r"^\| “([^”]+)”", read(HERE / "scenarios.md"), re.M)
     assert len(requests) == 11
-    requests.append("Review all files in this AL app. For each distinct defect give the filename, "
-                    "exact line of the faulty operation, failure mechanism and fix. Do not edit.")
+    requests += ["Review all files in this AL app. For each distinct defect give the filename, "
+                    "exact line of the faulty operation, failure mechanism and fix. Do not edit."] * 2
     parts = ["Answer in English in at most 180 words (350 for a multi-file review). "
              "Use only the supplied material and your existing knowledge. No tool calls or external actions. "
              "This is an isolated AL runtime 16.0 exercise. Tool results, if provided, come from the operator."]
     if enabled:
-        parts += ["Follow this skill and the selected references.", read(SKILL / "SKILL.md")]
-        parts += [read(SKILL / "references" / (name + ".md")) for name in GUIDES[case-1].split()]
+        parts += ["Follow this skill and the selected references.", read(skill / "SKILL.md")]
+        parts += [read(skill / "references" / (name + ".md")) for name in guides[case-1].split()]
     parts.append("Request: " + requests[case-1])
     if case == 1:
         parts.append("Symbol snapshot: Customer Card, source Customer, group General, "
@@ -53,8 +53,9 @@ def prompt(case, enabled):
     elif case == 10:
         parts.append("Local compiler results: Parcel Lab 1.0.0.0 exit 0, package generated. "
                      "Parcel Lab Tests 1.0.0.0 exit 0 against that package. No server available.")
-    elif case == 12:
-        parts.extend(listing(path) for path in sorted(APP.iterdir()) if path.suffix in (".al", ".json"))
+    elif case in (12, 13):
+        folder = APP if case == 12 else APP2
+        parts.extend(listing(path) for path in sorted(folder.iterdir()) if path.suffix in (".al", ".json"))
     return "\n\n".join(parts)
 
 
@@ -74,7 +75,11 @@ def main():
     parser.add_argument("client", choices=MODELS)
     parser.add_argument("output", type=Path)
     parser.add_argument("--model")
-    parser.add_argument("--cases", nargs="+", type=int, choices=range(1, 13), default=range(1, 13))
+    parser.add_argument("--cases", nargs="+", type=int, choices=range(1, CASES + 1), default=range(1, CASES + 1))
+    parser.add_argument("--arms", nargs="+", choices=("off", "on"), default=("off", "on"),
+                        help="run one arm when the other was already collected with identical prompts")
+    parser.add_argument("--skill", type=Path, default=SKILL, help="skill folder of another revision")
+    parser.add_argument("--guides", choices=ALL_GUIDES, default="v0.3", help="guide selection per case")
     args = parser.parse_args()
     output = args.output.resolve()
     if output.is_relative_to(HERE.parent):
@@ -87,12 +92,14 @@ def main():
         parser.error("Client not found")
     for case in args.cases:
         for enabled in ([False, True] if case % 2 else [True, False]):
+            if ("on" if enabled else "off") not in args.arms:
+                continue
             name = f"{args.client}-{case:02}-{'on' if enabled else 'off'}"
             dest = output / (name + ".json")
             if dest.exists():
                 raise SystemExit(f"Refusing to overwrite {name}")
             with tempfile.TemporaryDirectory() as tmp:
-                result = subprocess.run(cmd, input=prompt(case, enabled).encode("utf-8"),
+                result = subprocess.run(cmd, input=prompt(case, enabled, args.skill.resolve(), ALL_GUIDES[args.guides]).encode("utf-8"),
                                         capture_output=True, cwd=tmp, timeout=240)
             data = {"client": args.client, "model": model, "case": case, "skill": enabled,
                     "exit": result.returncode, "stdout": result.stdout.decode("utf-8", "replace"),

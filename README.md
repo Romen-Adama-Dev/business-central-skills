@@ -6,7 +6,7 @@
 
 An agent skill for **Microsoft Dynamics 365 Business Central** in Claude Code and Codex. Learn AL with a small page extension, check an event signature against local symbols, review an upgrade or plan a recurring workflow with MCP.
 
-One [SKILL.md](skills/business-central/SKILL.md) routes requests to focused guides. Four Python tools run locally. Start with the offline demo without a tenant, credentials or extra packages.
+One [SKILL.md](skills/business-central/SKILL.md) routes requests to focused guides. Six Python tools run locally. Start with the offline demo without a tenant, credentials or extra packages.
 
 ## Install
 
@@ -32,7 +32,7 @@ claude plugin install business-central --marketplace ./
 npx --yes skills add . --list
 ```
 
-See the [paired evaluation](evals/results/2026-12-21.md) and [reproduction procedure](evals/run.md) for what was measured separately from installation.
+See the [latest paired evaluation](evals/results/2026-12-21-v0.3.md), the [first one](evals/results/2026-12-21.md) and the [reproduction procedure](evals/run.md) for what was measured separately from installation.
 
 ## Try it in a minute
 
@@ -52,6 +52,10 @@ Four synthetic orders are scanned. **A100** is the only candidate. The preview e
 | “Should I use a subscriber or an interface for a new shipping provider?” | [Design patterns](skills/business-central/references/design.md) |
 | “This works in the UI but fails in a job. Find the first difference.” | [Debugging and AL tests](skills/business-central/references/engineering.md) |
 | “Before I merge this report extension, what usually breaks?” | [Field-tested pitfalls](skills/business-central/references/pitfalls.md) |
+| “Does this subscriber run during posting preview, and can a retry send it twice?” | [Transactions](skills/business-central/references/transactions.md) |
+| “Write the failing test first, then fix the bug.” | [Testing and debugging](skills/business-central/references/testing.md) |
+| “This report takes two minutes. Measure before changing anything.” | [Performance](skills/business-central/references/performance.md) |
+| “Replace this text field with a code without losing data.” | [Upgrade example](skills/business-central/references/upgrade.md) |
 | “Compile this app and its analyzers on a server without VS Code.” | [Toolchain](skills/business-central/references/toolchain.md) |
 | “Review this change for permission leaks and cross-company access.” | [Security](skills/business-central/references/security.md) |
 | “Which MCP tools can read orders in this sandbox? Make no changes.” | [MCP configuration and contracts](skills/business-central/references/mcp.md) |
@@ -60,19 +64,24 @@ Four synthetic orders are scanned. **A100** is the only candidate. The preview e
 
 ## Use the tools independently
 
-Run from the clone and replace paths with your project and its symbol cache. The three AL helpers default to English. Use `--lang es` for Spanish messages and help. Both sets of aliases work in either language. Compiler diagnostics and AL identifiers keep their original text. Keep `al_cli.py` alongside the three scripts.
+Run from the clone and replace paths with your project and its symbol cache. The AL helpers default to English. Use `--lang es` for Spanish messages and help. Both sets of aliases work in either language. Compiler diagnostics and AL identifiers keep their original text. Keep `al_cli.py` alongside the three scripts.
 
 ```sh
 python skills/business-central/scripts/al_ids.py ../my-app --next codeunit --count 2
 python skills/business-central/scripts/al_simbolos.py events "Sales-Post" OnAfterPostSalesDoc --symbols ../my-app/.alpackages
+python skills/business-central/scripts/al_simbolos.py controls "Customer Card" Name --symbols ../my-app/.alpackages
+python skills/business-central/scripts/al_permisos.py ../my-app
+python skills/business-central/scripts/al_traducciones.py ../my-app
 python skills/business-central/scripts/al_compilar.py ../my-app
 ```
 
 | Tool | Requirements and limits |
 | --- | --- |
 | ID inventory | Local app.json and AL source. Regex-based suggestions cannot reserve IDs or inspect other installed apps. |
-| Symbol lookup | Trusted .app packages. Searches objects, fields, events, methods and available source. Uses the latest cached version per publisher and name. |
+| Symbol lookup | Trusted .app packages. Searches objects, fields, events, methods, page controls and actions, enum values, report datasets, permission sets and available source. Drafts subscribers, including the platform's table events. Uses the latest cached version per publisher and name. |
 | Compiler | Trusted AL compiler, matching symbols and a compatible .NET runtime for alc.dll. Builds a temporary copy by default and leaves artifacts locally. Use an exclusive output directory. Review project settings and analyzer paths. |
+| Permission coverage | Local AL source. Reports own tables and runnable objects that no permission set of the app covers. Text analysis, not a test with the real role. |
+| Translation gaps | The compiler-generated `.g.xlf` and the language files beside it. Reports missing, changed and stale labels. |
 | Follow-up preview | Synthetic JSON with a strict schema. No network, scheduler or apply mode. |
 
 The AL helpers use exit code 0 for success, 1 for a failed check, insufficient IDs or a missing match, and 2 for input or environment errors. Use `--help` for options.

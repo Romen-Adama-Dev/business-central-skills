@@ -8,7 +8,7 @@ Start with one use case, its invariant and the entry points that can change it. 
 | Two carriers compute rates differently | Strategy via an AL interface and implementations, optionally selected by an enum | Check runtime support. Test each implementation against the same examples and handle missing setup explicitly. |
 | A provider changes its JSON contract | Adapter maps transport fields to stable domain values | Keep HttpClient and serialization outside posting logic. Exercise missing fields, new enum values and malformed dates. |
 | Several callers need the same workflow | Facade codeunit with a narrow public procedure | Validate permissions and state in the workflow. Avoid letting callers bypass checks through a second public entry point. |
-| An existing posting operation must trigger follow-up | Subscriber plus transactional outbox | Verify publisher timing, preview, rollback and duplicate delivery. Avoid depending on subscriber order. |
+| An existing posting operation must trigger follow-up | Subscriber plus transactional outbox | Verify publisher timing, preview, rollback and duplicate delivery with [transactions](transactions.md). Avoid depending on subscriber order. |
 | Report needs totals across many rows | Query or appropriate aggregates, optionally a temporary buffer | Measure reads and elapsed time. Check row counts, grouping and filters against a small reference set. |
 
 ## Worked choice: two shipping providers

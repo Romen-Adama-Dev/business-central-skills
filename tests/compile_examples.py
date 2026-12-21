@@ -12,6 +12,7 @@ SKILL = Path(__file__).resolve().parents[1] / "skills/business-central"
 FILES = {
     "start": ["DemoCustomerSearch.PageExt.al"],
     "design": ["DemoRateProvider.Interface.al", "DemoFlatRate.Codeunit.al"],
+    "upgrade": ["DemoShipmentNote.Table.al", "DemoCarrierUpgrade.Codeunit.al", "DemoCarrierInstall.Codeunit.al"],
 }
 
 
