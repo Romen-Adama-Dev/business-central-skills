@@ -45,7 +45,7 @@ def propiedad(datos, nombre):
 
 
 def sin_guid(destino):
-    return re.sub(r"^#[0-9a-f-]{32,36}#", "", str(destino or ""))
+    return re.sub(r"^#[0-9a-fA-F-]{32,36}#", "", str(destino or ""))
 
 
 def extensiones(carpeta, tipo, nombre):
@@ -97,7 +97,7 @@ def objetos(carpeta):
 
 
 def citar(nombre):
-    return nombre if re.fullmatch(r"[A-Za-z_]\w*", nombre or "") else f'"{nombre}"'
+    return nombre if re.fullmatch(r"[A-Za-z_]\w*", nombre or "") else '"' + nombre.replace('"', '""') + '"'
 
 
 def tipo_al(definicion):
@@ -348,6 +348,12 @@ def cmd_datos(args):
     return 0 if hubo else 1
 
 
+def permission_text(text):
+    """Keep quoted identifiers, ignore strings and comments when scanning grants."""
+    tokens = r""""(?:""|[^"])*"|'(?:''|[^'])*'|//[^\n]*|/\*.*?\*/"""
+    return re.sub(tokens, lambda m: m[0] if m[0].startswith('"') else ' ', text, flags=re.S)
+
+
 def cmd_permisos(args):
     conjuntos = elegir(args, {"permissionset"})
     if not conjuntos:
@@ -358,19 +364,22 @@ def cmd_permisos(args):
         print(linea_objeto(conjunto) + (" · assignable" if asignable else ""))
         incluidos = propiedad(d, "IncludedPermissionSets")
         if incluidos:
-            print("   IncludedPermissionSets =", re.sub(r"#[0-9a-f-]{32,36}#", "", incluidos))
+            print("   IncludedPermissionSets =", re.sub(r"#[0-9a-fA-F-]{32,36}#", "", incluidos))
         relativo = d.get("ReferenceSourceFileName")
         with zipfile.ZipFile(conjunto["paquete"]) as z:
             entrada = next((n for n in z.namelist() if relativo and n.replace("%20", " ").endswith(relativo)), None)
             texto = z.read(entrada).decode("utf-8-sig", errors="replace") if entrada else ""
         entradas = [f"{clase} {objeto} = {derechos}" for clase, objeto, derechos in re.findall(
-            r'\b(tabledata|table|codeunit|page|report|query|xmlport|system)\s+("[^"]*"|[^\s=,;]+)\s*=\s*([RIMDXrimdx]+)', texto, re.I)]
+            r'\b(tabledata|table|codeunit|page|report|query|xmlport|system)\s+("(?:""|[^"])*"|[^\s=,;]+)\s*=\s*([RIMDXrimdx]+)', permission_text(texto), re.I)]
         entradas = [e for e in entradas if not args.filtro or args.filtro.lower() in e.lower()]
         for entrada in entradas[: args.max]:
             print("   ", " ".join(entrada.split()))
         if len(entradas) > args.max:
             print(tr("   … {} more. Filter or increase --max.", "   … y {} más; pasa un filtro o sube --max.").format(len(entradas) - args.max))
-        if not texto and d.get("Permissions"):
+        if not texto:
+            print(tr("Source unavailable. Rights unknown.", "Fuente no disponible. Derechos desconocidos."))
+            if not d.get("Permissions"):
+                continue
             print(tr("   {} direct entries. The package has no source, so object names and rights are not shown.",
                      "   {} entradas directas. El paquete no trae el fuente: no se muestran objetos ni derechos.").format(len(d["Permissions"])))
     return 0

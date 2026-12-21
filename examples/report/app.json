@@ -1,0 +1,15 @@
+{
+  "id": "8f012d74-c750-453c-8a4c-703cf05625e1",
+  "name": "Layout Lab",
+  "publisher": "Sample",
+  "version": "1.0.0.0",
+  "application": "27.0.0.0",
+  "platform": "27.0.0.0",
+  "runtime": "16.0",
+  "idRanges": [
+    {
+      "from": 50100,
+      "to": 50109
+    }
+  ]
+}

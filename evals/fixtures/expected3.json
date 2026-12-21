@@ -1,0 +1,35 @@
+[
+  {
+    "file": "app3/BinChecks.Codeunit.al",
+    "line": 5,
+    "accept": [
+      5,
+      5
+    ],
+    "rule": "LABC1",
+    "anchor": "Rows.Reset",
+    "finding": "Drops caller filters and mutates caller view"
+  },
+  {
+    "file": "app3/BinChecks.Codeunit.al",
+    "line": 11,
+    "accept": [
+      11,
+      11
+    ],
+    "rule": "LABC2",
+    "anchor": "Total / Samples",
+    "finding": "Zero samples cause division by zero"
+  },
+  {
+    "file": "app3/BinChecks.Codeunit.al",
+    "line": 16,
+    "accept": [
+      16,
+      16
+    ],
+    "rule": "LABC3",
+    "anchor": "Rows.IsEmpty",
+    "finding": "HasAny returns the inverse"
+  }
+]

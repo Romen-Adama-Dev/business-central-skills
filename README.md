@@ -32,7 +32,7 @@ claude plugin install business-central --marketplace ./
 npx --yes skills add . --list
 ```
 
-See the [latest paired evaluation](evals/results/2026-12-21-v0.3.md), the [first one](evals/results/2026-12-21.md) and the [reproduction procedure](evals/run.md) for what was measured separately from installation.
+See the [latest paired evaluation](evals/results/2026-12-21-v0.4.md), the [first one](evals/results/2026-12-21.md) and the [reproduction procedure](evals/run.md) for what was measured separately from installation.
 
 ## Try it in a minute
 

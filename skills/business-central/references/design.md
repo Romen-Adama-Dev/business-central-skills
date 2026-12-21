@@ -1,6 +1,6 @@
 # Choose an AL design by the failure it prevents
 
-Start with one use case, its invariant and the entry points that can change it. Name the smallest viable design and one alternative. Introduce abstraction when a second behavior or a test seam justifies it.
+Start with one use case, its invariant and the entry points that can change it. Before showing code, compare a setup-driven procedure with an interface. State when the simpler option wins. Introduce abstraction when a second behavior or a test seam justifies it.
 
 | Situation | Design | Trade-off and verification |
 | --- | --- | --- |

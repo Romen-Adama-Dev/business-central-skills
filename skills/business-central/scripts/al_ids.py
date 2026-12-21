@@ -13,6 +13,8 @@ Busca cada app.json bajo la carpeta (una app por app.json) y lee sus .al. Compru
 Sale con 1 si encuentra algún choque u objeto fuera de rango; los avisos no cuentan.
 """
 import json
+import zipfile
+import xml.etree.ElementTree as ET
 import re
 import sys
 from pathlib import Path
@@ -65,7 +67,7 @@ def leer_app(carpeta, otras_apps):
                 m = patron.match(linea)
                 if m:
                     miembros.append({"objeto": actual, "id": int(m.group(1)), "fichero": ruta, "linea": numero})
-    return {"carpeta": carpeta, "nombre": manifiesto.get("name", carpeta.name), "rangos": rangos,
+    return {"id": manifiesto.get("id", "").lower(), "carpeta": carpeta, "nombre": manifiesto.get("name", carpeta.name), "rangos": rangos,
             "objetos": objetos, "miembros": miembros}
 
 
@@ -89,6 +91,31 @@ def tramos(numeros):
     return ", ".join(str(a) if a == b else f"{a}-{b}" for a, b in salida)
 
 
+def reservations(folder):
+    for package in sorted(folder.glob("*.app")):
+        with zipfile.ZipFile(package) as archive:
+            root = ET.fromstring(archive.read("NavxManifest.xml"))
+        owner = root.find(".//{*}App")
+        if owner is None:
+            raise ValueError(f"Missing App element: {package.name}")
+        for item in root.iter():
+            if item.tag.split("}")[-1] == "IdRange":
+                yield (owner.attrib["Id"].lower(), int(item.attrib["MinObjectId"]),
+                       int(item.attrib["MaxObjectId"]), package.name)
+
+
+def available(ranges, blocked):
+    for left, right in ranges:
+        for start, end in sorted(blocked):
+            if start > right:
+                break
+            if left < start:
+                yield left, start - 1
+            left = max(left, end + 1)
+        if left <= right:
+            yield left, right
+
+
 def libres(app, tipo, cuantos, ocupados_fuera=()):
     usados = {o["id"] for o in app["objetos"] if o["tipo"] == tipo} | set(ocupados_fuera)
     propios = [o["id"] for o in app["objetos"] if o["tipo"] == tipo and en_rango(o["id"], app["rangos"])]
@@ -96,7 +123,7 @@ def libres(app, tipo, cuantos, ocupados_fuera=()):
     # Primero los que siguen al más alto ya usado; si el rango se acaba, los huecos anteriores.
     resultado = []
     for despues in (True, False):
-        for desde, hasta in sorted(app["rangos"]):
+        for desde, hasta in sorted(available(app["rangos"], app.get("reserved", []))):
             if despues:
                 desde = max(desde, tope + 1)
             else:
@@ -158,6 +185,7 @@ Use --next TYPE [--count N] for candidate IDs. Warnings alone do not fail a scan
                     "object type for the next available ID",
                     "tipo de objeto del que se quiere el siguiente ID libre"))
     p.add_argument("--count", "--cuantos", dest="cuantos", metavar="N", type=int, default=1, help=tr("number of IDs to request with --next", "cuántos IDs libres devolver con --siguiente"))
+    p.add_argument("--symbols", "--simbolos", type=Path, help=tr("reserve package ranges", "reservar rangos de paquetes"))
     args = p.parse_args(argv)
 
     raiz = Path(args.carpeta).resolve()
@@ -171,6 +199,19 @@ Use --next TYPE [--count N] for candidate IDs. Warnings alone do not fail a scan
     except (OSError, ValueError, KeyError, TypeError) as error:
         p.error(str(error))
 
+    if args.symbols:
+        if not any(args.symbols.glob("*.app")):
+            p.error(tr("No packages", "No hay paquetes"))
+        try:
+            blocks = list(reservations(args.symbols))
+        except (OSError, KeyError, ValueError, ET.ParseError, zipfile.BadZipFile) as exc:
+            p.error(str(exc))
+        for app in apps:
+            app["reserved"] = []
+            for owner, start, end, package in blocks:
+                if app["id"] != owner and any(a <= end and b >= start for a, b in app["rangos"]):
+                    app["reserved"].append((start, end))
+                    print(tr("Reserved", "Reservado"), app["nombre"], start, end, package, file=sys.stderr)
     if args.siguiente:
         tipo = args.siguiente.lower()
         if tipo not in CON_ID:

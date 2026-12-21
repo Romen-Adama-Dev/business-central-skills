@@ -23,11 +23,14 @@ def local(etiqueta):
 def unidades(ruta):
     """Devuelve (idioma destino, {id: (texto origen, texto destino, estado)})."""
     raiz = ET.parse(ruta).getroot()
-    idioma, resultado = "", {}
-    for nodo in raiz.iter():
-        if local(nodo.tag) == "file":
-            idioma = nodo.get("target-language", "")
-        elif local(nodo.tag) == "trans-unit":
+    grupos = {}
+    for bloque in raiz.iter():
+        if local(bloque.tag) != "file":
+            continue
+        resultado = grupos.setdefault(bloque.get("target-language", ""), {})
+        for nodo in bloque.iter():
+            if local(nodo.tag) != "trans-unit":
+                continue
             origen = destino = estado = ""
             for hijo in nodo:
                 if local(hijo.tag) == "source":
@@ -35,7 +38,9 @@ def unidades(ruta):
                 elif local(hijo.tag) == "target":
                     destino, estado = "".join(hijo.itertext()), hijo.get("state", "")
             resultado[nodo.get("id", "")] = (origen, destino, estado)
-    return idioma, resultado
+    if not grupos:
+        raise ET.ParseError("Missing XLIFF file element")
+    return grupos
 
 
 @localized
@@ -55,7 +60,7 @@ Exit 1 if a translation is missing, 2 if no *.g.xlf exists. Build with the Trans
     falta_alguna = False
     for generado in generados:
         try:
-            _, base = unidades(generado)
+            base = {k: v for group in unidades(generado).values() for k, v in group.items()}
         except ET.ParseError as fallo:
             print(tr("Cannot read {}: {}", "No se puede leer {}: {}").format(generado, fallo), file=sys.stderr)
             return 2
@@ -64,24 +69,25 @@ Exit 1 if a translation is missing, 2 if no *.g.xlf exists. Build with the Trans
             generado.relative_to(proyecto).as_posix(), len(base), len(idiomas)))
         for fichero in idiomas:
             try:
-                idioma, traducido = unidades(fichero)
+                groups = unidades(fichero)
             except ET.ParseError as fallo:
                 print(tr("   {}: unreadable ({})", "   {}: ilegible ({})").format(fichero.name, fallo))
                 falta_alguna = True
                 continue
-            faltan = [clave for clave in base
-                      if clave not in traducido or not traducido[clave][1].strip() or traducido[clave][2] in PENDIENTE]
-            cambiadas = [clave for clave in base if clave in traducido and clave not in faltan and traducido[clave][0] != base[clave][0]]
-            sobran = [clave for clave in traducido if clave not in base]
-            falta_alguna |= bool(faltan)
-            print(tr("   {} ({}): {} missing, {} with a changed source, {} stale",
-                     "   {} ({}): {} sin traducir, {} con el origen cambiado, {} obsoletas").format(
-                fichero.name, idioma or "?", len(faltan), len(cambiadas), len(sobran)))
-            for marca, claves in (("MISSING", faltan), ("CHANGED", cambiadas), ("STALE", sobran)):
-                for clave in claves[: args.max]:
-                    print(f"      {marca}  {clave}  {(base.get(clave) or traducido[clave])[0]!r}")
-                if len(claves) > args.max:
-                    print(tr("      … {} more", "      … y {} más").format(len(claves) - args.max))
+            for idioma, traducido in groups.items():
+                faltan = [clave for clave in base
+                          if clave not in traducido or not traducido[clave][1].strip() or traducido[clave][2] in PENDIENTE]
+                cambiadas = [clave for clave in base if clave in traducido and clave not in faltan and traducido[clave][0] != base[clave][0]]
+                sobran = [clave for clave in traducido if clave not in base]
+                falta_alguna |= bool(faltan)
+                print(tr("   {} ({}): {} missing, {} with a changed source, {} stale",
+                         "   {} ({}): {} sin traducir, {} con el origen cambiado, {} obsoletas").format(
+                    fichero.name, idioma or "?", len(faltan), len(cambiadas), len(sobran)))
+                for marca, claves in (("MISSING", faltan), ("CHANGED", cambiadas), ("STALE", sobran)):
+                    for clave in claves[: args.max]:
+                        print(f"      {marca}  {clave}  {(base.get(clave) or traducido[clave])[0]!r}")
+                    if len(claves) > args.max:
+                        print(tr("      … {} more", "      … y {} más").format(len(claves) - args.max))
     return 1 if falta_alguna else 0
 
 

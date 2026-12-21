@@ -28,7 +28,7 @@ claude plugin install business-central --marketplace ./
 npx --yes skills add . --list
 ```
 
-Consulta la [última evaluación comparativa](evals/results/2026-12-21-v0.3.md), la [primera](evals/results/2026-12-21.md) y el [procedimiento](evals/run.md) para distinguir la medición de la prueba de instalación.
+Consulta la [última evaluación comparativa](evals/results/2026-12-21-v0.4.md), la [primera](evals/results/2026-12-21.md) y el [procedimiento](evals/run.md) para distinguir la medición de la prueba de instalación.
 
 ## Prueba sin credenciales
 

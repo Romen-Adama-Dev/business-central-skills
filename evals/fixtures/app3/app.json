@@ -1,0 +1,15 @@
+{
+  "id": "688a5783-34c7-4e16-a4cc-b2949b5b54e4",
+  "name": "Bin Lab",
+  "publisher": "Sample",
+  "version": "1.0.0.0",
+  "application": "27.0.0.0",
+  "platform": "27.0.0.0",
+  "runtime": "16.0",
+  "idRanges": [
+    {
+      "from": 50100,
+      "to": 50109
+    }
+  ]
+}

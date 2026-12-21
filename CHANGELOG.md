@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — Unreleased
+
+- [Audited v0.3](evals/results/audit-v0.3.md) and [compared four arms](evals/results/2026-12-21-v0.4.md) with a third review app.
+- Added package ranges and recursive included permission sets via `--symbols`. Separated XLIFF languages and tightened blind vote checks.
+- Added a one-run [report example](examples/report/LayoutLabExtra.ReportExt.al) and [Spanish localization notes](skills/business-central/references/localization-es.md).
+
 ## 0.3.0 — Unreleased
 
 - Corrected statements that Microsoft Learn or the Base Application source do not support: where `OnAfterPostSalesDoc` runs in a preview and against the commit, `CurrReport.Quit`, scheduled task failures, job queue entries after an environment copy, `ModifyAll` conditions, permission set name length and the MCP configuration names. See the [audit](evals/results/2026-12-21-v0.3.md).

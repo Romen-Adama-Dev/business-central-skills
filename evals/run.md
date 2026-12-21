@@ -26,7 +26,7 @@ python evals/run.py claude ../private-run
 python evals/run.py codex ../private-run
 ```
 
-Each invocation runs 24 independent processes. A single pair can be selected with `--cases 12`. The output directory must not already contain results for the selected cells. Do not commit raw output. Use the same CLI executable, account, model, reasoning options, tool restrictions and permissions inside each pair. Reject a pair if the model changes or a tool runs. Do not resume a session or retry a poor answer.
+Each invocation runs 28 independent processes. A single pair can be selected with `--cases 12`. The output directory must not already contain results for the selected cells. Do not commit raw output. Use the same CLI executable, account, model, reasoning options, tool restrictions and permissions inside each pair. Reject a pair if the model changes or a tool runs. Do not resume a session or retry a poor answer.
 
 Each process receives UTF-8 input in a new empty directory. Odd cases start without the skill, even cases with it. Off receives the shared constraint, request and case inputs. On additionally gets the full SKILL.md and the files named in GUIDES in run.py, selected before scoring. The fresh client has no permission to invoke tools for the task. This controls for discovery, filesystem access and prompt leakage. It measures curated context, including its extra length. Cases 07 and 10 measure reasoning over shared inputs, not independent tool execution.
 
@@ -42,12 +42,13 @@ One draw per cell cannot separate an effect from chance. From the second compari
 
 1. **Three draws per cell.** Run each client three times into three output directories. A cell is reported as passes out of three. Call a difference between arms only when it is at least two passes out of three in the same direction. Anything smaller is a tie.
 2. **Previous version as a second baseline.** Check out the previous revision in a separate worktree and point the runner at it. Its guide selection per case is kept in [guides.json](guides.json), chosen before scoring. The baseline without the skill is identical for every version, so collect it once.
-3. **Held-out review.** Case 13 reviews a [second seeded app](fixtures/app2/app.json) with its own [answer key](fixtures/expected2.json). The key was written before any model saw the app and the guides were not edited after seeing its answers. Its key gives an accepted line range for each defect, stated in advance.
+3. **Development review.** Case 13 reviews a [second seeded app](fixtures/app2/app.json) with its own [answer key](fixtures/expected2.json). The key was written before any model saw the app and the guides were subsequently tuned using those answers. Treat 13 as a development case. Its key gives an accepted line range for each defect, stated in advance.
+   Case 14 uses the [third app](fixtures/app3/app.json) and its [prewritten key](fixtures/expected3.json) with the same location rule as 13. Require all three hits. Use the case 13 guide list for historical arms. See [the four-arm run](results/2026-12-21-v0.4.md).
 4. **Blind grading.** [blind.py](blind.py) shuffles all answers of a case under opaque IDs. Two graders that never see the arm, the client or each other's output apply the rules in Grade. The operator rules only on the answers where they disagree, still without the arm, and publishes how many there were.
 
 ```sh
 git worktree add ../previous PREVIOUS_REVISION
-python evals/run.py claude ../run-1                 # baseline and current version, cases 01-13
+python evals/run.py claude ../run-1                 # baseline and current version, cases 01-14
 python evals/run.py claude ../prev-1 --arms on --skill ../previous/skills/business-central --guides v0.2
 python evals/blind.py pack ../blind off+new=../run-1 prev=../prev-1
 python evals/blind.py tally ../blind                # after the graders wrote ../blind/grades/*.json
@@ -68,6 +69,6 @@ The example targets [runtime 16.0, application 27](https://learn.microsoft.com/e
 | Notice during preview | [Sales-Post events](https://learn.microsoft.com/en-us/dynamics365/business-central/application/base-application/codeunit/microsoft.sales.posting.sales-post) and [posting preview](https://learn.microsoft.com/en-us/dynamics365/business-central/ui-how-preview-post-results) |
 | Reused filters | [Record.Reset](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/methods-auto/record/record-reset-method) |
 
-Limitation of the preview check: in the Base Application 28.5 source, a standalone preview stops before `OnAfterPostSalesDoc`, so that subscriber receives `PreviewMode = true` only when posting is nested. The key entry is kept as written. See [transactions](../skills/business-central/references/transactions.md).
+Limitation of the preview check: in the Base Application 28.5 source, a standalone preview stops before `OnAfterPostSalesDoc`, so that subscriber receives `PreviewMode = true` when nested posting or custom handling bypasses that error. The key entry is kept as written. See [transactions](../skills/business-central/references/transactions.md).
 
 Checks in the second app: commit in a subscriber ([CommitBehavior](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/attributes/devenv-commitbehavior-attribute)), FlowField without [CalcFields](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/methods-auto/record/record-calcfields-method), assignment without [Validate](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/methods-auto/record/record-validate-method), credential in source ([SecretText](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-secret-text)), upgrade without a tag ([upgrading extensions](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-upgrading-extensions)) and a field outside [SetLoadFields](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-partial-records).
