@@ -8,7 +8,7 @@ This started as a study project: how far can a single, lightweight skill take an
 - [x] Add an original AL fixture and [six scored findings](evals/fixtures/expected.json).
 - [x] Package a Claude Code plugin and marketplace entry. Verify local CLI installation and skills CLI discovery.
 - [x] Give the AL helpers English output and help text, keeping the Spanish aliases.
-- [ ] Run the compiler helper on Linux in CI against a public sample app with the NuGet compiler package.
+- [x] Run the compiler helper on Linux in CI against a [standalone sample](examples/standalone/Packing.Codeunit.al) with the NuGet compiler package.
 - [x] Add a [changelog](CHANGELOG.md).
 - [ ] Tag the release after review.
 

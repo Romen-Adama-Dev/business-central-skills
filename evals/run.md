@@ -1,5 +1,7 @@
 # Matched behavior evaluation
 
+For the original December comparison, use revision `341fdf7`. Later runs include the evidence checklist in cases 02, 03, 06, 08, 09 and 12. Record the exact revision and keep new results separate.
+
 Measure the contribution of the written instructions in a fixed context. This is a one-shot, manually scored comparison, separate from unit tests, installation, automatic skill selection and autonomous tool use.
 
 ## Prepare

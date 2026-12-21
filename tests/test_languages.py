@@ -26,6 +26,13 @@ def invoke(module, *args):
 
 
 class Languages(unittest.TestCase):
+    def test_standalone_rejects_application_dependencies(self):
+        project = str(ROOT / "evals/fixtures/app")
+        for flag in ("--standalone", "--autonomo"):
+            code, message = invoke(al_compilar, project, flag)
+            self.assertEqual(code, 2)
+            self.assertIn("Standalone builds", message)
+
     def test_help_before_or_after_language(self):
         for module, english, spanish in [
             (al_compilar, "Compile a copy", "Compila una extensión"),

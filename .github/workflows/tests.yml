@@ -4,6 +4,26 @@ permissions:
   contents: read
 
 jobs:
+  standalone-al:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify the NuGet compiler and build the sample
+        shell: bash
+        run: |
+          set -euo pipefail
+          package=microsoft.dynamics.businesscentral.development.tools
+          version=18.1.43.24897
+          archive="$RUNNER_TEMP/compiler.zip"
+          curl -fsSL --retry 3 "https://api.nuget.org/v3-flatcontainer/$package/$version/$package.$version.nupkg" -o "$archive"
+          echo "2923cf51858e1a78c508272e83cd3d73943b318c9fb2e6253b22835683a3c18d  $archive" | sha256sum --check
+          unzip -q "$archive" 'tools/net10.0/any/*' -d "$RUNNER_TEMP/compiler"
+          python3 skills/business-central/scripts/al_compilar.py examples/standalone --standalone \
+            --alc "$RUNNER_TEMP/compiler/tools/net10.0/any/alc.dll" --analyzers none
+
   offline:
     strategy:
       fail-fast: false

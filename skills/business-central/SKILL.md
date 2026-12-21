@@ -27,6 +27,8 @@ For an end-to-end feature, define the acceptance case, choose the design, implem
 
 ## Establish scope
 
+For code reviews and pattern selection, apply the [evidence checklist](references/evidence.md). Verify each location against the exact operation, including when a nearby line suggests the cause.
+
 - Determine whether the request is explanation, read-only review, implementation or execution. For review, report findings ordered by impact with file, line, failure scenario and test. Preserve the working tree.
 - For coding, inspect repository instructions, Git status, neighboring objects, app and test manifests. Identify app identity, version, application, runtime, target, dependencies, features, object ranges, localization and deployment model. Do not infer the running server version from the manifest alone.
 - For data tasks, establish the authorized environment, company, identity, operations and maximum scope. Inspect the tools actually available. A development server and a data server can offer very different capabilities. If no server is connected, produce a plan or run the offline exercise. Never report simulated operations as live.
