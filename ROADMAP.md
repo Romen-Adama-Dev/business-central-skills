@@ -4,12 +4,13 @@ This started as a study project: how far can a single, lightweight skill take an
 
 ## Now: v0.2, prove it works
 
-- [ ] Run every case in [behavior checks](evals/scenarios.md) with and without the skill on Claude Code and Codex, and publish the results with model, date and pass or fail.
-- [ ] Add scored evaluation fixtures: a small AL app with seeded defects (missing `ApplicationArea`, find without filter, write inside a try method) and the findings a review must report.
-- [ ] Package as a Claude Code plugin (`.claude-plugin/plugin.json` and a marketplace entry) so it installs with `/plugin install`, and check that `npx skills add` works from the same layout.
-- [ ] Give the AL helpers English output and help text, keeping the Spanish aliases.
+- [x] Run every [behavior check](evals/scenarios.md) with and without the written skill context on Claude Code and Codex. See the [results and limitations](evals/results/2026-12-21.md).
+- [x] Add an original AL fixture and [six scored findings](evals/fixtures/expected.json).
+- [x] Package a Claude Code plugin and marketplace entry. Verify local CLI installation and skills CLI discovery.
+- [x] Give the AL helpers English output and help text, keeping the Spanish aliases.
 - [ ] Run the compiler helper on Linux in CI against a public sample app with the NuGet compiler package.
-- [ ] Add `CHANGELOG.md` and tag releases.
+- [x] Add a [changelog](CHANGELOG.md).
+- [ ] Tag the release after review.
 
 ## Next: v0.3, deeper AL coverage
 

@@ -12,11 +12,12 @@ Busca cada app.json bajo la carpeta (una app por app.json) y lee sus .al. Compru
 
 Sale con 1 si encuentra algún choque u objeto fuera de rango; los avisos no cuentan.
 """
-import argparse
 import json
 import re
 import sys
 from pathlib import Path
+
+from al_cli import localized, parser, tr
 
 CON_ID = ("table", "tableextension", "page", "pageextension", "codeunit", "report", "reportextension",
           "xmlport", "query", "enum", "enumextension", "permissionset", "permissionsetextension")
@@ -121,42 +122,49 @@ def revisar(apps, raiz):
         for o in app["objetos"]:
             por_clave.setdefault((o["tipo"], o["id"]), []).append((app, o))
             if app["rangos"] and not en_rango(o["id"], app["rangos"]):
-                problemas.append(f"FUERA DE RANGO  {o['tipo']} {o['id']} \"{o['nombre']}\" ({sitio(o)}); rangos de «{app['nombre']}»: {app['rangos']}")
+                problemas.append(tr(
+                    "OUT OF RANGE  {} {} \"{}\" ({}), ranges for {}: {}",
+                    "FUERA DE RANGO  {} {} \"{}\" ({}); rangos de «{}»: {}").format(o['tipo'], o['id'], o['nombre'], sitio(o), app['nombre'], app['rangos']))
         for m in app["miembros"]:
             o = m["objeto"]
-            clase = "campo" if o["tipo"] == "tableextension" else "valor"
+            clase = tr("field", "campo") if o["tipo"] == "tableextension" else tr("value", "valor")
             donde = f"{m['fichero'].relative_to(raiz).as_posix()}:{m['linea']}"
             if app["rangos"] and not en_rango(m["id"], app["rangos"]):
                 # El compilador solo valida contra idRanges los IDs de objeto; en campos y valores es higiene.
-                avisos.append(f"AVISO  {clase} {m['id']} de {o['tipo']} \"{o['nombre']}\" fuera de los idRanges de la app ({donde})")
+                avisos.append(tr(
+                    "WARNING  {} {} in {} \"{}\" outside the app idRanges ({})",
+                    "AVISO  {} {} de {} \"{}\" fuera de los idRanges de la app ({})").format(clase, m['id'], o['tipo'], o['nombre'], donde))
             campos_por_base.setdefault((o["tipo"], o["base"].lower(), m["id"]), []).append(donde)
     for (tipo, base, numero), sitios in campos_por_base.items():
         if base and len(sitios) > 1:
-            clase = "campo" if tipo == "tableextension" else "valor"
-            problemas.append(f"CHOQUE  {clase} {numero} añadido {len(sitios)} veces a \"{base}\": {', '.join(sitios)}")
+            clase = tr("field", "campo") if tipo == "tableextension" else tr("value", "valor")
+            problemas.append(tr("CONFLICT  {} {} added {} times to \"{}\": {}", "CHOQUE  {} {} añadido {} veces a \"{}\": {}").format(clase, numero, len(sitios), base, ', '.join(sitios)))
     for (tipo, numero), casos in sorted(por_clave.items()):
         if len(casos) > 1:
             detalle = ", ".join(f"\"{o['nombre']}\" ({sitio(o)})" for _, o in casos)
-            alcance = "entre apps del repo" if len({id(a) for a, _ in casos}) > 1 else "en la misma app"
-            problemas.append(f"CHOQUE  {tipo} {numero} {alcance}: {detalle}")
+            alcance = tr("across apps", "entre apps del repo") if len({id(a) for a, _ in casos}) > 1 else tr("in the same app", "en la misma app")
+            problemas.append(tr("CONFLICT  {} {} {}: {}", "CHOQUE  {} {} {}: {}").format(tipo, numero, alcance, detalle))
     return problemas, avisos
 
 
+@localized
 def main(argv=None):
-    for flujo in (sys.stdout, sys.stderr):
-        if hasattr(flujo, "reconfigure"):
-            flujo.reconfigure(encoding="utf-8", errors="replace")
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("carpeta", nargs="?", default=".", help="repo o carpeta de la app (por defecto, la actual)")
-    p.add_argument("--siguiente", "--next", metavar="TIPO", help="tipo de objeto del que se quiere el siguiente ID libre")
-    p.add_argument("--cuantos", "--count", type=int, default=1, help="cuántos IDs libres devolver con --siguiente")
+    p = parser("""Scan AL apps for duplicate or out-of-range object IDs and member conflicts.
+Use --next TYPE [--count N] for candidate IDs. Warnings alone do not fail a scan.""", __doc__)
+    p.add_argument("carpeta", metavar="ROOT", nargs="?", default=".", help=tr(
+                    "repository or app folder (default current directory)",
+                    "repo o carpeta de la app (por defecto, la actual)"))
+    p.add_argument("--next", "--siguiente", dest="siguiente", metavar="TYPE", help=tr(
+                    "object type for the next available ID",
+                    "tipo de objeto del que se quiere el siguiente ID libre"))
+    p.add_argument("--count", "--cuantos", dest="cuantos", metavar="N", type=int, default=1, help=tr("number of IDs to request with --next", "cuántos IDs libres devolver con --siguiente"))
     args = p.parse_args(argv)
 
     raiz = Path(args.carpeta).resolve()
     carpetas = sorted({m.parent for m in raiz.rglob("app.json")
                        if not any(x in IGNORAR or x.startswith(".alpackages") for x in m.relative_to(raiz).parts)})
     if not carpetas:
-        print(f"No hay ningún app.json bajo {raiz}", file=sys.stderr)
+        print(tr("No app.json found under {}", "No hay ningún app.json bajo {}").format(raiz), file=sys.stderr)
         return 2
     try:
         apps = [leer_app(c, [o for o in carpetas if o != c and c in o.parents]) for c in carpetas]
@@ -166,10 +174,10 @@ def main(argv=None):
     if args.siguiente:
         tipo = args.siguiente.lower()
         if tipo not in CON_ID:
-            print(f"Tipo desconocido: {tipo}. Tipos con ID: {', '.join(CON_ID)}", file=sys.stderr)
+            print(tr("Unknown type: {}. Types with IDs: {}", "Tipo desconocido: {}. Tipos con ID: {}").format(tipo, ', '.join(CON_ID)), file=sys.stderr)
             return 2
         if args.cuantos < 1:
-            p.error("--cuantos debe ser positivo")
+            p.error(tr("--count must be positive", "--cuantos debe ser positivo"))
         incompleto = False
         for app in apps:
             # Un ID vale para todo el tenant: se evitan también los que usan las otras apps del repo.
@@ -177,12 +185,13 @@ def main(argv=None):
             encontrados = libres(app, tipo, args.cuantos, fuera)
             incompleto |= len(encontrados) < args.cuantos
             etiqueta = f"{app['nombre']}: " if len(apps) > 1 else ""
-            print(etiqueta + (" ".join(map(str, encontrados)) if encontrados else f"sin IDs libres de {tipo} en {app['rangos']}"))
+            print(etiqueta + (" ".join(map(str, encontrados)) if encontrados else tr("no available IDs for {} in {}", "sin IDs libres de {} en {}").format(tipo, app['rangos'])))
         return int(incompleto)
 
     for app in apps:
         relativa = app["carpeta"].relative_to(raiz).as_posix()
-        print(f"== {app['nombre']} ({relativa}) · rangos: {', '.join(f'{a}-{b}' for a, b in app['rangos']) or 'sin idRanges'}")
+        ranges = ', '.join(f'{a}-{b}' for a, b in app['rangos']) or tr('no idRanges', 'sin idRanges')
+        print(f"== {app['nombre']} ({relativa}) · " + tr("ranges: ", "rangos: ") + ranges)
         for tipo in CON_ID:
             ids = [o["id"] for o in app["objetos"] if o["tipo"] == tipo]
             if ids:
@@ -190,8 +199,8 @@ def main(argv=None):
     problemas, avisos = revisar(apps, raiz)
     for linea in problemas + avisos:
         print(linea)
-    resumen = f"{len(problemas)} problemas" if problemas else "sin choques ni objetos fuera de rango"
-    print(f"Resultado: {resumen}" + (f", {len(avisos)} avisos" if avisos else ""))
+    resumen = tr("{} problems", "{} problemas").format(len(problemas)) if problemas else tr("no conflicts or out-of-range objects", "sin choques ni objetos fuera de rango")
+    print(tr("Result: {}", "Resultado: {}").format(resumen) + (tr(", {} warnings", ", {} avisos").format(len(avisos)) if avisos else ""))
     return 1 if problemas else 0
 
 

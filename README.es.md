@@ -18,6 +18,18 @@ Se instala en `~/.claude/skills/business-central` y `~/.agents/skills/business-c
 
 Abre una sesión nueva y escribe `$business-central` en Codex o `/business-central` en Claude Code. Puedes pedir las explicaciones en castellano.
 
+### Plugin local y descubrimiento
+
+Probamos desde el clon la validación y la instalación del plugin con Claude Code 2.1.302 en un perfil temporal. Es una alternativa a la copia para Claude del instalador Python. El último comando detectó una sola skill, `business-central`, sin instalarla.
+
+```sh
+claude plugin validate .
+claude plugin install business-central --marketplace ./
+npx --yes skills add . --list
+```
+
+Consulta la [evaluación comparativa](evals/results/2026-12-21.md) y el [procedimiento](evals/run.md) para distinguir la medición de la prueba de instalación.
+
 ## Prueba sin credenciales
 
 ```sh
@@ -40,10 +52,12 @@ Consulta la [guía de desarrollo en castellano](skills/business-central/referenc
 
 ## Herramientas AL
 
+Las tres herramientas AL muestran los mensajes y la ayuda en inglés por defecto. Añade `--lang es` o `--idioma es` para verlos en español. Los alias funcionan en ambos idiomas. Los diagnósticos del compilador y los identificadores AL conservan su texto original. Mantén `al_cli.py` junto a los tres scripts.
+
 ```sh
-python skills/business-central/scripts/al_ids.py ../mi-app --siguiente codeunit --cuantos 2
-python skills/business-central/scripts/al_simbolos.py campos "Sales Header" Quote --simbolos ../mi-app/.alpackages
-python skills/business-central/scripts/al_compilar.py ../mi-app
+python skills/business-central/scripts/al_ids.py ../mi-app --siguiente codeunit --cuantos 2 --lang es
+python skills/business-central/scripts/al_simbolos.py campos "Sales Header" Quote --simbolos ../mi-app/.alpackages --lang es
+python skills/business-central/scripts/al_compilar.py ../mi-app --lang es
 ```
 
 Comprueba las sugerencias de IDs frente a otras apps y reservas. El lector selecciona la mayor versión disponible por editor y nombre. Para compilar necesitas alc y símbolos compatibles. La compilación normal deja una copia temporal con código, registro y paquete. Usa `--entrega` solo para generar archivos en el proyecto.

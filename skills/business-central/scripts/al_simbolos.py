@@ -11,12 +11,13 @@ Opciones comunes: --simbolos DIR (por defecto ./.alpackages), --tipo, --max N.
 <objeto> y <tabla> son el nombre exacto o el ID; si no hay coincidencia exacta se
 listan los parecidos. Sale con 1 si no encuentra nada y con 2 si faltan símbolos.
 """
-import argparse
 import json
 import re
 import sys
 import zipfile
 from pathlib import Path
+
+from al_cli import localized, parser, tr
 
 GRUPOS = {
     "Tables": "table", "Codeunits": "codeunit", "Pages": "page", "Reports": "report", "Queries": "query",
@@ -120,11 +121,15 @@ def elegir(args, tipos=None):
     exactos, parecidos = localizar(args.simbolos, args.nombre, tipos or ({args.tipo} if args.tipo else None))
     if not exactos:
         if parecidos:
-            print(f"No hay ningún objeto llamado exactamente «{args.nombre}». Parecidos:")
+            print(tr(
+                    "No exact match for \"{}\". Similar objects:",
+                    "No hay ningún objeto llamado exactamente «{}». Parecidos:").format(args.nombre))
             for o in parecidos[: args.max]:
                 print("  ", linea_objeto(o))
         else:
-            print(f"«{args.nombre}» no existe en los símbolos de {args.simbolos}. No lo uses sin confirmarlo.")
+            print(tr(
+                    "\"{}\" not found in {}. Verify before use.",
+                    "«{}» no existe en los símbolos de {}. No lo uses sin confirmarlo.").format(args.nombre, args.simbolos))
         return None
     return exactos
 
@@ -139,9 +144,9 @@ def cmd_buscar(args):
     for o in todos[: args.max]:
         print(linea_objeto(o))
     if len(todos) > args.max:
-        print(f"… y {len(todos) - args.max} más; afina el texto o usa --tipo.")
+        print(tr("… {} more. Refine the query or use --type.", "… y {} más; afina el texto o usa --tipo.").format(len(todos) - args.max))
     if not todos:
-        print(f"Nada contiene «{args.nombre}» en los símbolos de {args.simbolos}.")
+        print(tr("No names containing \"{}\" in {}.", "Nada contiene «{}» en los símbolos de {}.").format(args.nombre, args.simbolos))
     return 0 if todos else 1
 
 
@@ -165,9 +170,11 @@ def cmd_campos(args):
             print(f"   {campo.get('Id', ''):>10}  {citar(campo['Name'])}: {tipo_al(campo.get('TypeDefinition'))}"
                   f"{'  [' + clase + ']' if clase and clase != 'Normal' else ''}{origen}")
         if len(filas) > args.max:
-            print(f"   … y {len(filas) - args.max} campos más; pasa un filtro o sube --max.")
+            print(tr(
+                    "   … {} more fields. Filter or increase --max.",
+                    "   … y {} campos más; pasa un filtro o sube --max.").format(len(filas) - args.max))
         if not filas:
-            print(f"   Ningún campo contiene «{args.filtro}».")
+            print(tr("   No fields matching \"{}\".", "   Ningún campo contiene «{}».").format(args.filtro))
     return 0 if any_match else 1
 
 
@@ -178,20 +185,26 @@ def cmd_eventos(args):
     hubo = False
     for o in encontrados:
         eventos = filtrar([m for m in o["datos"].get("Methods") or [] if atributo_evento(m)], args.filtro)
-        print(f"{linea_objeto(o)} · {len(eventos)} eventos")
+        print(tr("{} · {} events", "{} · {} eventos").format(linea_objeto(o), len(eventos)))
         referencia = REFERENCIA.get(o["tipo"])
         for metodo in eventos[: args.max]:
             hubo = True
             clase = atributo_evento(metodo)
             if clase == "InternalEvent" or not referencia:
-                print(f"   [{clase}] {firma(metodo)}   (no se puede suscribir desde otra app)")
+                print(tr(
+                    "   [{}] {}   (unavailable to external subscribers)",
+                    "   [{}] {}   (no se puede suscribir desde otra app)").format(clase, firma(metodo)))
                 continue
             print(f"   [EventSubscriber(ObjectType::{o['tipo'].capitalize()}, {referencia}::{citar(o['datos']['Name'])}, {metodo['Name']}, '', false, false)]")
             print(f"   local procedure {firma(metodo)}")
         if len(eventos) > args.max:
-            print(f"   … y {len(eventos) - args.max} más; pasa un filtro (p. ej. OnAfter) o sube --max.")
+            print(tr(
+                    "   … {} more. Filter by name (e.g. OnAfter) or increase --max.",
+                    "   … y {} más; pasa un filtro (p. ej. OnAfter) o sube --max.").format(len(eventos) - args.max))
         if o["tipo"] == "table":
-            print("   Además, toda tabla publica OnBefore/OnAfter + Insert, Modify, Delete, Rename y Validate «Event» (no salen en los símbolos).")
+            print(tr(
+                    "   Implicit OnBefore/OnAfter table events (Insert, Modify, Delete, Rename, Validate) are omitted.",
+                    "   Además, toda tabla publica OnBefore/OnAfter + Insert, Modify, Delete, Rename y Validate «Event» (no salen en los símbolos)."))
     return 0 if hubo else 1
 
 
@@ -203,12 +216,12 @@ def cmd_metodos(args):
     for o in encontrados:
         metodos = filtrar([m for m in o["datos"].get("Methods") or []
                            if not atributo_evento(m) and not m.get("IsLocal") and not m.get("IsInternal")], args.filtro)
-        print(f"{linea_objeto(o)} · {len(metodos)} procedimientos accesibles")
+        print(tr("{} · {} accessible procedures", "{} · {} procedimientos accesibles").format(linea_objeto(o), len(metodos)))
         hubo |= bool(metodos)
         for metodo in metodos[: args.max]:
             print("   procedure", firma(metodo))
         if len(metodos) > args.max:
-            print(f"   … y {len(metodos) - args.max} más; pasa un filtro o sube --max.")
+            print(tr("   … {} more. Filter or increase --max.", "   … y {} más; pasa un filtro o sube --max.").format(len(metodos) - args.max))
     return 0 if hubo else 1
 
 
@@ -217,25 +230,31 @@ def cmd_fuente(args):
     if not encontrados:
         return 1
     if len(encontrados) != 1:
-        print("Objeto ambiguo. Usa --tipo o aísla los símbolos de la dependencia.")
+        print(tr(
+                    "Ambiguous object. Specify --type or isolate the dependency.",
+                    "Objeto ambiguo. Usa --tipo o aísla los símbolos de la dependencia."))
         return 1
     o = encontrados[0]
     relativo = o["datos"].get("ReferenceSourceFileName")
     with zipfile.ZipFile(o["paquete"]) as z:
         entrada = next((n for n in z.namelist() if relativo and n.replace("%20", " ").endswith(relativo)), None)
         if not entrada:
-            print(f"{linea_objeto(o)}: el paquete no incluye el código fuente de este objeto (solo símbolos).")
+            print(tr(
+                    "{}: no source available in this package (symbols only).",
+                    "{}: el paquete no incluye el código fuente de este objeto (solo símbolos).").format(linea_objeto(o)))
             return 1
         lineas = z.read(entrada).decode("utf-8-sig", errors="replace").splitlines()
-    print(f"{linea_objeto(o)} · {entrada} · {len(lineas)} líneas")
+    print(tr("{} · {} · {} lines", "{} · {} · {} líneas").format(linea_objeto(o), entrada, len(lineas)))
     if args.buscar:
         aciertos = [i for i, texto in enumerate(lineas, 1) if args.buscar.lower() in texto.lower()]
         for i in aciertos[: args.max]:
             print(f"{i:>6}: {lineas[i - 1].rstrip()}")
         if len(aciertos) > args.max:
-            print(f"… y {len(aciertos) - args.max} líneas más; afina --buscar o sube --max.")
+            print(tr(
+                    "… {} more lines. Refine --find or increase --max.",
+                    "… y {} líneas más; afina --buscar o sube --max.").format(len(aciertos) - args.max))
         if not aciertos:
-            print(f"«{args.buscar}» no aparece en el fichero.")
+            print(tr("\"{}\" not found in the file.", "«{}» no aparece en el fichero.").format(args.buscar))
         return 0 if aciertos else 1
     desde, hasta = 1, min(len(lineas), 80)
     if args.lineas:
@@ -244,28 +263,38 @@ def cmd_fuente(args):
     for i in range(desde, hasta + 1):
         print(f"{i:>6}: {lineas[i - 1].rstrip()}")
     if not args.lineas and len(lineas) > hasta:
-        print(f"… sigue hasta la línea {len(lineas)}; usa --lineas A-B o --buscar TEXTO.")
+        print(tr(
+                    "… continues to line {}. Use --lines A-B or --find TEXT.",
+                    "… sigue hasta la línea {}; usa --lineas A-B o --buscar TEXTO.").format(len(lineas)))
     return 0
 
 
+@localized
 def main(argv=None):
-    for flujo in (sys.stdout, sys.stderr):
-        if hasattr(flujo, "reconfigure"):
-            flujo.reconfigure(encoding="utf-8", errors="replace")
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = parser("""Read AL symbols offline from local .app packages.
+  search TEXT                 match object names or IDs
+  fields TABLE [FILTER]       list fields including extensions
+  events OBJECT [FILTER]      show events and draft subscribers
+  methods OBJECT [FILTER]     list procedures
+  source OBJECT               show source when available
+Use exact names or IDs except with search. Exit 1 for no match, 2 for missing packages.""", __doc__)
     aliases = dict(search="buscar", fields="campos", events="eventos", methods="metodos", source="fuente")
     p.add_argument("orden", choices=[*aliases, *aliases.values()])
-    p.add_argument("nombre", help="nombre exacto o ID del objeto; en «buscar», el texto a buscar")
-    p.add_argument("filtro", nargs="?", help="texto que debe contener el campo, evento o procedimiento")
-    p.add_argument("--simbolos", "--symbols", default=".alpackages", help="carpeta con los .app de símbolos")
-    p.add_argument("--tipo", "--type", choices=sorted(set(GRUPOS.values())), help="limita a un tipo de objeto")
-    p.add_argument("--buscar", "--find", help="(fuente) muestra solo las líneas que contienen este texto")
-    p.add_argument("--lineas", "--lines", help="(fuente) rango de líneas, p. ej. 120-180")
-    p.add_argument("--max", type=int, default=40, help="resultados que se listan (por defecto 40)")
+    p.add_argument("nombre", metavar="NAME", help=tr(
+                    "exact name or ID, or partial name for search",
+                    "nombre exacto o ID del objeto; en «buscar», el texto a buscar"))
+    p.add_argument("filtro", metavar="FILTER", nargs="?", help=tr("field, event or method substring", "texto que debe contener el campo, evento o procedimiento"))
+    p.add_argument("--symbols", "--simbolos", dest="simbolos", metavar="DIR", default=".alpackages", help=tr("folder with symbol packages", "carpeta con los .app de símbolos"))
+    p.add_argument("--type", "--tipo", dest="tipo", choices=sorted(set(GRUPOS.values())), help=tr("restrict to one object type", "limita a un tipo de objeto"))
+    p.add_argument("--find", "--buscar", dest="buscar", metavar="TEXT", help=tr(
+                    "(source) show only lines containing this text",
+                    "(fuente) muestra solo las líneas que contienen este texto"))
+    p.add_argument("--lines", "--lineas", dest="lineas", metavar="A-B", help=tr("(source) line range, e.g. 120-180", "(fuente) rango de líneas, p. ej. 120-180"))
+    p.add_argument("--max", type=int, default=40, help=tr("result limit (default 40)", "resultados que se listan (por defecto 40)"))
     args = p.parse_args(argv)
     args.orden = aliases.get(args.orden, args.orden)
     if args.max < 1:
-        p.error("--max debe ser positivo")
+        p.error(tr("--max must be positive", "--max debe ser positivo"))
     if args.lineas:
         if not re.fullmatch(r"[1-9]\d*(?:-[1-9]\d*)?", args.lineas):
             p.error("--lines A-B")
@@ -273,7 +302,9 @@ def main(argv=None):
         if fin and int(fin) < int(inicio):
             p.error("--lines A-B (A <= B)")
     if not list(Path(args.simbolos).glob("*.app")):
-        print(f"No hay símbolos en {Path(args.simbolos).resolve()}. Pasa --simbolos DIR o descárgalos antes.", file=sys.stderr)
+        print(tr(
+                    "No symbols in {}. Use --symbols DIR or download the packages first.",
+                    "No hay símbolos en {}. Pasa --simbolos DIR o descárgalos antes.").format(Path(args.simbolos).resolve()), file=sys.stderr)
         return 2
     return {"buscar": cmd_buscar, "campos": cmd_campos, "eventos": cmd_eventos, "metodos": cmd_metodos, "fuente": cmd_fuente}[args.orden](args)
 

@@ -22,6 +22,18 @@ This copies the skill to `~/.claude/skills/business-central` and `~/.agents/skil
 
 Open a new session. Invoke `/business-central` in Claude Code or `$business-central` in Codex. The agent can also match tasks by description. The installer refuses to overwrite an existing destination. After `git pull`, rerun with `--update` to replace the installed copy; local edits in that copy are discarded, so save them first. To uninstall, remove only the installed business-central folder from the selected client.
 
+### Local plugin and discovery
+
+From the clone, Claude Code 2.1.302 validated both manifests and installed the local marketplace plugin in an isolated profile. Use the plugin as an alternative to the Claude copy above. The final command lists one skill, `business-central`, without installing it.
+
+```sh
+claude plugin validate .
+claude plugin install business-central --marketplace ./
+npx --yes skills add . --list
+```
+
+See the [paired evaluation](evals/results/2026-12-21.md) and [reproduction procedure](evals/run.md) for what was measured separately from installation.
+
 ## Try it in a minute
 
 From the repository root:
@@ -48,7 +60,7 @@ Four synthetic orders are scanned. **A100** is the only candidate. The preview e
 
 ## Use the tools independently
 
-Run from the clone and replace paths with your project and its symbol cache. English and Spanish command aliases are supported. AL helper diagnostics and help text are primarily in Spanish.
+Run from the clone and replace paths with your project and its symbol cache. The three AL helpers default to English. Use `--lang es` for Spanish messages and help. Both sets of aliases work in either language. Compiler diagnostics and AL identifiers keep their original text. Keep `al_cli.py` alongside the three scripts.
 
 ```sh
 python skills/business-central/scripts/al_ids.py ../my-app --next codeunit --count 2

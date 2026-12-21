@@ -1,0 +1,14 @@
+{
+  "name": "business-central-skills",
+  "description": "Skills for AL development and Business Central workflows.",
+  "owner": {
+    "name": "Romén"
+  },
+  "plugins": [
+    {
+      "name": "business-central",
+      "source": "./",
+      "description": "AL development, review and workflow automation for Business Central."
+    }
+  ]
+}

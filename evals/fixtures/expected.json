@@ -1,0 +1,44 @@
+[
+  {
+    "file": "app/CustomerView.PageExt.al",
+    "line": 7,
+    "rule": "PTE0008",
+    "anchor": "field(LabLookup",
+    "finding": "The added control lacks an explicit ApplicationArea."
+  },
+  {
+    "file": "app/ParcelSummary.Codeunit.al",
+    "line": 11,
+    "rule": "LAB02",
+    "anchor": "Parcel.FindFirst",
+    "finding": "The lookup never filters by the current customer, so any parcel makes every customer count."
+  },
+  {
+    "file": "app/ParcelIntake.Codeunit.al",
+    "line": 11,
+    "rule": "LAB03",
+    "anchor": "Parcel.Insert",
+    "finding": "The consumed try method writes before validation. A caught error does not guarantee rollback."
+  },
+  {
+    "file": "app/ParcelCounter.Codeunit.al",
+    "line": 10,
+    "rule": "LAB04",
+    "anchor": "NextNo := Parcel",
+    "finding": "Two sessions can choose the same last entry plus one."
+  },
+  {
+    "file": "app/DispatchNotice.Codeunit.al",
+    "line": 10,
+    "rule": "LAB05",
+    "anchor": "Notice.Send",
+    "finding": "The subscriber can send a posted notice during preview without an early PreviewMode exit."
+  },
+  {
+    "file": "app/ParcelQueue.Codeunit.al",
+    "line": 13,
+    "rule": "LAB06",
+    "anchor": "Parcel.Count",
+    "finding": "The reused record still filters Ready. Reset and reapply the customer filter or clear Ready before counting."
+  }
+]
