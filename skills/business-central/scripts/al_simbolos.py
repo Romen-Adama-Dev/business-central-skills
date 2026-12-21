@@ -6,6 +6,10 @@
     al_simbolos.py eventos <objeto> [filtro]     eventos publicados, con el suscriptor ya escrito
     al_simbolos.py metodos <objeto> [filtro]     procedimientos que se pueden llamar
     al_simbolos.py fuente  <objeto> [--buscar TEXTO] [--lineas 120-180]   código fuente del paquete
+    al_simbolos.py controles <página> [filtro]   controles y acciones, para elegir el ancla de una extensión
+    al_simbolos.py valores <enum> [filtro]       valores con ordinal, incluidos los de extensiones
+    al_simbolos.py datos   <informe> [filtro]    dataitems, columnas y layouts de un informe
+    al_simbolos.py permisos <conjunto>           conjuntos incluidos y permisos declarados en el fuente
 
 Opciones comunes: --simbolos DIR (por defecto ./.alpackages), --tipo, --max N.
 <objeto> y <tabla> son el nombre exacto o el ID; si no hay coincidencia exacta se
@@ -27,6 +31,36 @@ GRUPOS = {
 }
 REFERENCIA = {"table": "Database", "codeunit": "Codeunit", "page": "Page", "report": "Report", "query": "Query", "xmlport": "XmlPort"}
 ATRIBUTOS_EVENTO = ("IntegrationEvent", "BusinessEvent", "InternalEvent")
+CONTROLES = {1: "group", 2: "cuegroup", 3: "repeater", 4: "fixed", 5: "grid", 6: "part", 7: "systempart",
+             8: "field", 9: "label", 10: "usercontrol"}
+ACCIONES = {1: "group", 2: "action", 3: "separator", 4: "actionref", 5: "customaction"}
+# Eventos de tabla que publica la plataforma; no figuran en los símbolos.
+EVENTOS_TABLA = [(f"On{momento}{accion}Event", extra)
+                 for accion, extra in (("Insert", ""), ("Modify", "x"), ("Delete", ""), ("Rename", "x"))
+                 for momento in ("Before", "After")]
+
+
+def propiedad(datos, nombre):
+    return next((p.get("Value") for p in datos.get("Properties") or [] if p.get("Name") == nombre), None)
+
+
+def sin_guid(destino):
+    return re.sub(r"^#[0-9a-f-]{32,36}#", "", str(destino or ""))
+
+
+def extensiones(carpeta, tipo, nombre):
+    for o in objetos(carpeta):
+        destino = o["datos"].get("TargetObject") or o["datos"].get("Target")
+        if o["tipo"] == tipo and sin_guid(destino).lower() == nombre.lower():
+            yield o
+
+
+def arbol(nodos, hijos, clases, nivel=0):
+    """Aplana un árbol de controles o acciones en (nivel, clase, nodo)."""
+    for nodo in nodos or []:
+        clase = clases.get(nodo.get("Kind"), "area" if nodo.get("Kind") is None else f"kind {nodo['Kind']}")
+        yield nivel, clase, nodo
+        yield from arbol(nodo.get(hijos), hijos, clases, nivel + 1)
 
 
 def version(texto):
@@ -161,7 +195,7 @@ def cmd_campos(args):
         filas = [(c, "") for c in tabla["datos"].get("Fields") or []]
         for o in objetos(args.simbolos):
             destino = str(o["datos"].get("TargetObject") or o["datos"].get("Target") or "").lower()
-            if o["tipo"] == "tableextension" and re.sub(r"^#[0-9a-f-]{32,36}#", "", destino) == nombre:
+            if o["tipo"] == "tableextension" and sin_guid(destino) == nombre:
                 filas += [(c, f"   ← {o['app']}") for c in o["datos"].get("Fields") or []]
         filas = [(c, origen) for c, origen in filas if not args.filtro or args.filtro.lower() in c["Name"].lower()]
         any_match |= bool(filas)
@@ -202,10 +236,144 @@ def cmd_eventos(args):
                     "   … {} more. Filter by name (e.g. OnAfter) or increase --max.",
                     "   … y {} más; pasa un filtro (p. ej. OnAfter) o sube --max.").format(len(eventos) - args.max))
         if o["tipo"] == "table":
-            print(tr(
-                    "   Implicit OnBefore/OnAfter table events (Insert, Modify, Delete, Rename, Validate) are omitted.",
-                    "   Además, toda tabla publica OnBefore/OnAfter + Insert, Modify, Delete, Rename y Validate «Event» (no salen en los símbolos)."))
+            hubo |= eventos_tabla(o, args.filtro)
     return 0 if hubo else 1
+
+
+def eventos_tabla(o, filtro):
+    """Suscriptores a los eventos de tabla de la plataforma (no están en los símbolos)."""
+    tabla = citar(o["datos"]["Name"])
+    lineas = []
+    for evento, extra in EVENTOS_TABLA:
+        parametros = f"var Rec: Record {tabla}; " + (f"var xRec: Record {tabla}; " if extra else "") + "RunTrigger: Boolean"
+        lineas.append((evento, "''", parametros))
+    for momento in ("Before", "After"):
+        lineas.append((f"On{momento}ValidateEvent", "'FIELD NAME'",
+                       f"var Rec: Record {tabla}; var xRec: Record {tabla}; CurrFieldNo: Integer"))
+    lineas = [x for x in lineas if not filtro or filtro.lower() in x[0].lower()]
+    if lineas:
+        print(tr("   Platform table events (not listed in symbols; compile to confirm):",
+                 "   Eventos de tabla de la plataforma (no salen en los símbolos; compila para confirmar):"))
+    for evento, elemento, parametros in lineas:
+        print(f"   [EventSubscriber(ObjectType::Table, Database::{tabla}, {evento}, {elemento}, false, false)]")
+        print(f"   local procedure {evento}({parametros})")
+    if any(elemento != "''" for _, elemento, _ in lineas):
+        print(tr("   Replace FIELD NAME with a field from the fields command.",
+                 "   Sustituye FIELD NAME por un campo de la orden campos."))
+    return bool(lineas)
+
+
+def cmd_controles(args):
+    paginas = elegir(args, {"page"})
+    if not paginas:
+        return 1
+    hubo = False
+    for pagina in paginas:
+        print(linea_objeto(pagina))
+        origenes = [(pagina["datos"].get("Controls"), pagina["datos"].get("Actions"), "")]
+        for ext in extensiones(args.simbolos, "pageextension", pagina["datos"]["Name"]):
+            origenes.append(([c for cambio in ext["datos"].get("ControlChanges") or [] for c in cambio.get("Controls") or []],
+                             [a for cambio in ext["datos"].get("ActionChanges") or [] for a in cambio.get("Actions") or []],
+                             f"   ← {ext['app']}"))
+        filas = []
+        for controles, acciones, origen in origenes:
+            for hijos, clases, nodos in (("Controls", CONTROLES, controles), ("Actions", ACCIONES, acciones)):
+                ruta = []
+                for nivel, clase, nodo in arbol(nodos, hijos, clases):
+                    ruta[nivel:] = [nodo.get("Name", "")]
+                    if args.filtro and args.filtro.lower() not in nodo.get("Name", "").lower():
+                        continue
+                    expresion = propiedad(nodo, "SourceExpression")
+                    detalle = f" = {expresion}" if expresion else ""
+                    if args.filtro:
+                        filas.append(f"   {clase}({citar(nodo.get('Name', ''))}){detalle}   in {' > '.join(ruta[:-1]) or '-'}{origen}")
+                    else:
+                        filas.append(f"   {'  ' * nivel}{clase}({citar(nodo.get('Name', ''))}){detalle}{origen}")
+        hubo |= bool(filas)
+        for fila in filas[: args.max]:
+            print(fila)
+        if len(filas) > args.max:
+            print(tr("   … {} more. Filter or increase --max.", "   … y {} más; pasa un filtro o sube --max.").format(len(filas) - args.max))
+        if not filas:
+            print(tr("   No control or action matching \"{}\".", "   Ningún control o acción contiene «{}».").format(args.filtro or ""))
+    return 0 if hubo else 1
+
+
+def cmd_valores(args):
+    enums = elegir(args, {"enum"})
+    if not enums:
+        return 1
+    hubo = False
+    for enum in enums:
+        extensible = propiedad(enum["datos"], "Extensible") in ("1", "true", "True")
+        print(linea_objeto(enum) + (" · extensible" if extensible else ""))
+        filas = [(v, "") for v in enum["datos"].get("Values") or []]
+        for ext in extensiones(args.simbolos, "enumextension", enum["datos"]["Name"]):
+            filas += [(v, f"   ← {ext['app']}") for v in ext["datos"].get("Values") or []]
+        filas = [(v, origen) for v, origen in filas if not args.filtro or args.filtro.lower() in v["Name"].lower()]
+        hubo |= bool(filas)
+        for valor, origen in filas[: args.max]:
+            titulo = propiedad(valor, "Caption")
+            print(f"   {valor.get('Ordinal', 0):>10}  {citar(valor['Name'])}"
+                  f"{'  (' + titulo + ')' if titulo and titulo != valor['Name'] else ''}{origen}")
+        if len(filas) > args.max:
+            print(tr("   … {} more. Filter or increase --max.", "   … y {} más; pasa un filtro o sube --max.").format(len(filas) - args.max))
+    return 0 if hubo else 1
+
+
+def cmd_datos(args):
+    informes = elegir(args, {"report"})
+    if not informes:
+        return 1
+    hubo = False
+    for informe in informes:
+        print(linea_objeto(informe))
+        filas = []
+        for nivel, _, item in arbol(informe["datos"].get("DataItems"), "DataItems", {}):
+            columnas = [c for c in item.get("Columns") or [] if not args.filtro or args.filtro.lower() in c["Name"].lower()]
+            if args.filtro and not columnas and args.filtro.lower() not in item.get("Name", "").lower():
+                continue
+            filas.append(f"   {'  ' * nivel}dataitem({citar(item.get('Name', ''))}; {citar(item.get('RelatedTable') or '')})"
+                         f" · {len(item.get('Columns') or [])} columns")
+            filas += [f"   {'  ' * nivel}  column({citar(c['Name'])}): {tipo_al(c.get('TypeDefinition'))}" for c in columnas]
+        hubo |= bool(filas)
+        for fila in filas[: args.max]:
+            print(fila)
+        if len(filas) > args.max:
+            print(tr("   … {} more. Filter by column or increase --max.", "   … y {} más; filtra por columna o sube --max.").format(len(filas) - args.max))
+        for layout in informe["datos"].get("Layouts") or []:
+            print(f"   layout {citar(layout.get('Name', ''))} · {propiedad(layout, 'Type') or '?'} · {propiedad(layout, 'LayoutFile') or ''}")
+        for ext in extensiones(args.simbolos, "reportextension", informe["datos"]["Name"]):
+            print(tr("   extended by {}", "   ampliado por {}").format(linea_objeto(ext)))
+    return 0 if hubo else 1
+
+
+def cmd_permisos(args):
+    conjuntos = elegir(args, {"permissionset"})
+    if not conjuntos:
+        return 1
+    for conjunto in conjuntos:
+        d = conjunto["datos"]
+        asignable = propiedad(d, "Assignable") in ("1", "true", "True")
+        print(linea_objeto(conjunto) + (" · assignable" if asignable else ""))
+        incluidos = propiedad(d, "IncludedPermissionSets")
+        if incluidos:
+            print("   IncludedPermissionSets =", re.sub(r"#[0-9a-f-]{32,36}#", "", incluidos))
+        relativo = d.get("ReferenceSourceFileName")
+        with zipfile.ZipFile(conjunto["paquete"]) as z:
+            entrada = next((n for n in z.namelist() if relativo and n.replace("%20", " ").endswith(relativo)), None)
+            texto = z.read(entrada).decode("utf-8-sig", errors="replace") if entrada else ""
+        entradas = [f"{clase} {objeto} = {derechos}" for clase, objeto, derechos in re.findall(
+            r'\b(tabledata|table|codeunit|page|report|query|xmlport|system)\s+("[^"]*"|[^\s=,;]+)\s*=\s*([RIMDXrimdx]+)', texto, re.I)]
+        entradas = [e for e in entradas if not args.filtro or args.filtro.lower() in e.lower()]
+        for entrada in entradas[: args.max]:
+            print("   ", " ".join(entrada.split()))
+        if len(entradas) > args.max:
+            print(tr("   … {} more. Filter or increase --max.", "   … y {} más; pasa un filtro o sube --max.").format(len(entradas) - args.max))
+        if not texto and d.get("Permissions"):
+            print(tr("   {} direct entries. The package has no source, so object names and rights are not shown.",
+                     "   {} entradas directas. El paquete no trae el fuente: no se muestran objetos ni derechos.").format(len(d["Permissions"])))
+    return 0
 
 
 def cmd_metodos(args):
@@ -277,8 +445,13 @@ def main(argv=None):
   events OBJECT [FILTER]      show events and draft subscribers
   methods OBJECT [FILTER]     list procedures
   source OBJECT               show source when available
+  controls PAGE [FILTER]      controls and actions, to pick an extension anchor
+  values ENUM [FILTER]        enum values with ordinals, including extensions
+  dataset REPORT [FILTER]     data items, columns and layouts
+  permissions SET [FILTER]    included sets and permissions declared in source
 Use exact names or IDs except with search. Exit 1 for no match, 2 for missing packages.""", __doc__)
-    aliases = dict(search="buscar", fields="campos", events="eventos", methods="metodos", source="fuente")
+    aliases = dict(search="buscar", fields="campos", events="eventos", methods="metodos", source="fuente",
+                   controls="controles", values="valores", dataset="datos", permissions="permisos")
     p.add_argument("orden", choices=[*aliases, *aliases.values()])
     p.add_argument("nombre", metavar="NAME", help=tr(
                     "exact name or ID, or partial name for search",
@@ -306,7 +479,8 @@ Use exact names or IDs except with search. Exit 1 for no match, 2 for missing pa
                     "No symbols in {}. Use --symbols DIR or download the packages first.",
                     "No hay símbolos en {}. Pasa --simbolos DIR o descárgalos antes.").format(Path(args.simbolos).resolve()), file=sys.stderr)
         return 2
-    return {"buscar": cmd_buscar, "campos": cmd_campos, "eventos": cmd_eventos, "metodos": cmd_metodos, "fuente": cmd_fuente}[args.orden](args)
+    return {"buscar": cmd_buscar, "campos": cmd_campos, "eventos": cmd_eventos, "metodos": cmd_metodos, "fuente": cmd_fuente,
+            "controles": cmd_controles, "valores": cmd_valores, "datos": cmd_datos, "permisos": cmd_permisos}[args.orden](args)
 
 
 if __name__ == "__main__":

@@ -28,7 +28,7 @@ claude plugin install business-central --marketplace ./
 npx --yes skills add . --list
 ```
 
-Consulta la [evaluación comparativa](evals/results/2026-12-21.md) y el [procedimiento](evals/run.md) para distinguir la medición de la prueba de instalación.
+Consulta la [última evaluación comparativa](evals/results/2026-12-21-v0.3.md), la [primera](evals/results/2026-12-21.md) y el [procedimiento](evals/run.md) para distinguir la medición de la prueba de instalación.
 
 ## Prueba sin credenciales
 
@@ -46,17 +46,20 @@ De cuatro pedidos ficticios solo A100 cumple los criterios. Prueba a cambiar el 
 - «Inspecciona las herramientas MCP disponibles y dime qué puedo consultar con mis permisos. No modifiques datos».
 - «Diseña una tarea diaria de seguimiento. Incluye aprobación, reintentos, concurrencia y recuperación si el destino deja de responder».
 
-Antes de tocar páginas, informes, APIs o registro, repasa las [trampas comprobadas en proyectos reales](skills/business-central/references/pitfalls.md). Para compilar y probar sin VS Code, la [cadena de herramientas](skills/business-central/references/toolchain.md).
+Antes de tocar páginas, informes, APIs o registro, repasa las [trampas comprobadas en proyectos reales](skills/business-central/references/pitfalls.md). Para compilar y probar sin VS Code, la [cadena de herramientas](skills/business-central/references/toolchain.md). Para eventos de registro, vista previa, bloqueos y reintentos, [transacciones](skills/business-central/references/transactions.md). También hay guías de [pruebas y depuración](skills/business-central/references/testing.md), [rendimiento](skills/business-central/references/performance.md) y un [ejemplo de upgrade](skills/business-central/references/upgrade.md) que compila.
 
 Consulta la [guía de desarrollo en castellano](skills/business-central/references/desarrollo.md) y el [índice de módulos](skills/business-central/SKILL.md). Las guías avanzadas están en inglés.
 
 ## Herramientas AL
 
-Las tres herramientas AL muestran los mensajes y la ayuda en inglés por defecto. Añade `--lang es` o `--idioma es` para verlos en español. Los alias funcionan en ambos idiomas. Los diagnósticos del compilador y los identificadores AL conservan su texto original. Mantén `al_cli.py` junto a los tres scripts.
+Las herramientas AL muestran los mensajes y la ayuda en inglés por defecto. Añade `--lang es` o `--idioma es` para verlos en español. Los alias funcionan en ambos idiomas. Los diagnósticos del compilador y los identificadores AL conservan su texto original. Mantén `al_cli.py` junto a los scripts.
 
 ```sh
 python skills/business-central/scripts/al_ids.py ../mi-app --siguiente codeunit --cuantos 2 --lang es
 python skills/business-central/scripts/al_simbolos.py campos "Sales Header" Quote --simbolos ../mi-app/.alpackages --lang es
+python skills/business-central/scripts/al_simbolos.py controles "Customer Card" Name --simbolos ../mi-app/.alpackages --lang es
+python skills/business-central/scripts/al_permisos.py ../mi-app --lang es
+python skills/business-central/scripts/al_traducciones.py ../mi-app --lang es
 python skills/business-central/scripts/al_compilar.py ../mi-app --lang es
 ```
 

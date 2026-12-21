@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — Unreleased
+
+- Corrected statements that Microsoft Learn or the Base Application source do not support: where `OnAfterPostSalesDoc` runs in a preview and against the commit, `CurrReport.Quit`, scheduled task failures, job queue entries after an environment copy, `ModifyAll` conditions, permission set name length and the MCP configuration names. See the [audit](evals/results/2026-12-21-v0.3.md).
+- Added guides for [transactions](skills/business-central/references/transactions.md), [testing and debugging](skills/business-central/references/testing.md), [performance](skills/business-central/references/performance.md) and a compiled [upgrade example](skills/business-central/references/upgrade.md). Added least privilege to the security guide and claim labels to the testing guide.
+- Symbol lookup: `controls`, `values`, `dataset`, `permissions`, and platform table events in `events`.
+- New helpers: `al_permisos.py` for permission coverage and `al_traducciones.py` for translation gaps.
+- Evaluation: three draws per cell, blind grading by two graders, the previous version as a second baseline and a second seeded app. Negative results are in the report.
+
 ## 0.2.0 — Unreleased
 
 - Added [Parcel Lab](evals/fixtures/app/app.json), a deliberately flawed runtime 16.0 AL extension, a separate test app and [six review targets](evals/fixtures/expected.json).

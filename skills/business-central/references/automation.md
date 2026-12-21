@@ -30,7 +30,7 @@ The demo reads synthetic JSON only. A production adapter must bind the tenant th
 
 ## Implementation outline
 
-1. **Capture intent.** Normalize the approved company and source key. For event-driven work save the intent in the same transaction as the business change, without a new COMMIT. Avoid enqueueing during posting preview. For scheduled scans use stable ordering and resume from a durable cursor with overlap and deduplication.
+1. **Capture intent.** Normalize the approved company and source key. For event-driven work save the intent in the same transaction as the business change, without a new COMMIT. Avoid enqueueing during posting preview. [Transactions](transactions.md) shows which events run in a preview. For scheduled scans use stable ordering and resume from a durable cursor with overlap and deduplication.
 2. **Claim.** Persist a unique key based on tenant, environment, company, source SystemId, operation and business occurrence. Claim a bounded batch atomically. Use a short lease and worker identifier. Keep long network calls outside database locks and posting transactions.
 3. **Revalidate.** Re-read status, version, due date, approval and current access. Skip invalidated candidates. Verify an expired lease against the destination before allowing another worker to take over.
 4. **Execute.** Pass the same operation key to a destination that supports deduplication. Record a sanitized correlation ID. Prevent overlapping runs from creating a second effect.
@@ -42,7 +42,7 @@ The demo reads synthetic JSON only. A production adapter must bind the tenant th
 | Condition | Handling | Evidence |
 | --- | --- | --- |
 | Validation or permission failure | Stop affected work and surface a sanitized reason | No repeated calls under elevated rights |
-| Rate limit on a safe read | Respect Retry-After or bounded exponential backoff with jitter | Attempt count and next scheduled time |
+| Rate limit (429) or unavailable (503) on a safe read | Bounded backoff that grows and is randomized. Honor Retry-After when the response carries it | Attempt count and next scheduled time |
 | Version conflict | Refresh and preview again | No overwrite |
 | Destination succeeded, worker crashed | Reconcile by operation key | Single external effect |
 | Exhausted retry budget | Quarantine for operator review | Replay only after diagnosis |

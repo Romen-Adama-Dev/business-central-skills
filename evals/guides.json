@@ -1,0 +1,8 @@
+{
+  "v0.2": ["start", "engineering pitfalls evidence", "design evidence", "engineering", "mcp security", "mcp evidence",
+           "automation", "automation evidence", "pitfalls evidence", "toolchain", "engineering pitfalls",
+           "engineering pitfalls evidence", "engineering pitfalls evidence"],
+  "v0.3": ["start", "engineering transactions evidence", "design evidence", "engineering", "mcp security", "mcp evidence",
+           "automation", "automation transactions evidence", "pitfalls evidence", "toolchain testing", "engineering upgrade",
+           "engineering pitfalls transactions evidence", "engineering pitfalls transactions evidence"]
+}

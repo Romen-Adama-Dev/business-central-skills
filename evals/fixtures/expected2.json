@@ -1,0 +1,50 @@
+[
+  {
+    "file": "app2/HoldGate.Codeunit.al",
+    "line": 11,
+    "accept": [11, 11],
+    "rule": "LABB1",
+    "anchor": "Commit()",
+    "finding": "A subscriber that runs before posting commits. A later posting error can no longer roll back what was written so far."
+  },
+  {
+    "file": "app2/CreditCheck.Codeunit.al",
+    "line": 8,
+    "accept": [7, 8],
+    "rule": "LABB2",
+    "anchor": "\"Balance (LCY)\"",
+    "finding": "The FlowField is read without CalcFields, so the balance is always zero."
+  },
+  {
+    "file": "app2/Reassign.Codeunit.al",
+    "line": 6,
+    "accept": [6, 7],
+    "rule": "LABB3",
+    "anchor": "\"Sell-to Customer No.\" :=",
+    "finding": "Direct assignment skips the field's validation, so the dependent customer data on the order is not updated."
+  },
+  {
+    "file": "app2/CarrierClient.Codeunit.al",
+    "line": 8,
+    "accept": [8, 8],
+    "rule": "LABB4",
+    "anchor": "key=",
+    "finding": "A credential is hardcoded in source and sent in the URL."
+  },
+  {
+    "file": "app2/AttemptUpgrade.Codeunit.al",
+    "line": 11,
+    "accept": [5, 12],
+    "rule": "LABB5",
+    "anchor": "Retries += 1",
+    "finding": "The upgrade has no upgrade tag, so the increment runs again on every upgrade."
+  },
+  {
+    "file": "app2/CustomerNames.Codeunit.al",
+    "line": 11,
+    "accept": [8, 11],
+    "rule": "LABB6",
+    "anchor": "Customer.Name",
+    "finding": "The loop reads a field that SetLoadFields left out, so each row causes an extra read."
+  }
+]
