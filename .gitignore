@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.app
+.alpackages/
+.env*
+.tmp/

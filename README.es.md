@@ -1,0 +1,51 @@
+# Business Central Skills
+
+[English](README.md) · [Licencia MIT](LICENSE)
+
+Skill para trabajar con Microsoft Dynamics 365 Business Central desde **Claude Code y Codex**. Puedes empezar con tu primera extensión AL, revisar código, comprobar símbolos, diseñar herramientas MCP y preparar automatizaciones recuperables.
+
+## Instalación
+
+Necesitas Git y Python 3.10 o posterior. Los scripts solo usan la biblioteca estándar.
+
+```sh
+git clone https://github.com/Romen-Adama-Dev/business-central-skills.git
+cd business-central-skills
+python install.py ~
+```
+
+Se instala en `~/.claude/skills/business-central` y `~/.agents/skills/business-central`. Para limitar la instalación a un proyecto sustituye `~` por su ruta. Puedes elegir un solo cliente con `--cliente codex` o `--cliente claude`. Si ya existe una copia, el instalador se detiene. Para actualizar, compara los cambios y aparta la carpeta anterior antes de repetir la instalación.
+
+Abre una sesión nueva y escribe `$business-central` en Codex o `/business-central` en Claude Code. Puedes pedir las explicaciones en castellano.
+
+## Prueba sin credenciales
+
+```sh
+python skills/business-central/scripts/preview_followups.py skills/business-central/assets/orders.json --environment demo --company sample --before 2026-03-10
+```
+
+De cuatro pedidos ficticios solo A100 cumple los criterios. Prueba a cambiar el corte al día 11. El script calcula una propuesta sin modificar registros ni enviar mensajes.
+
+## Ideas para empezar
+
+- «Nunca he programado en AL. Explícame cómo mostrar un campo de solo lectura en la ficha de cliente y comprobarlo en un sandbox».
+- «Revisa este registro de ventas. Busca errores de transacción, permisos y duplicados durante la vista previa».
+- «Compara una interfaz con una codeunit sencilla para calcular tarifas de transporte».
+- «Inspecciona las herramientas MCP disponibles y dime qué puedo consultar con mis permisos. No modifiques datos».
+- «Diseña una tarea diaria de seguimiento. Incluye aprobación, reintentos, concurrencia y recuperación si el destino deja de responder».
+
+Consulta la [guía de desarrollo en castellano](skills/business-central/references/desarrollo.md) y el [índice de módulos](skills/business-central/SKILL.md). Las guías avanzadas están en inglés.
+
+## Herramientas AL
+
+```sh
+python skills/business-central/scripts/al_ids.py ../mi-app --siguiente codeunit --cuantos 2
+python skills/business-central/scripts/al_simbolos.py campos "Sales Header" Quote --simbolos ../mi-app/.alpackages
+python skills/business-central/scripts/al_compilar.py ../mi-app
+```
+
+Comprueba las sugerencias de IDs frente a otras apps y reservas. El lector selecciona la mayor versión disponible por editor y nombre. Para compilar necesitas alc y símbolos compatibles. La compilación normal deja una copia temporal con código, registro y paquete. Usa `--entrega` solo para generar archivos en el proyecto.
+
+La conexión MCP, los permisos y la programación de tareas dependen de tu entorno. No se incluyen credenciales, servidores, paquetes de Microsoft ni acceso a empresas.
+
+[Contribuir](CONTRIBUTING.md) · [Referencias](ACKNOWLEDGMENTS.md) · [Evaluaciones](evals/scenarios.md)

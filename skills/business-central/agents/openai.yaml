@@ -1,0 +1,4 @@
+interface:
+  display_name: "Business Central · AL & MCP"
+  short_description: "Learn AL, review apps and automate Business Central"
+  default_prompt: "Use $business-central to inspect my AL project, explain the workflow and verify changes in a sandbox."
