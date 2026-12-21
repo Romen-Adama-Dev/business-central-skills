@@ -77,3 +77,5 @@ class PublicExamples(unittest.TestCase):
             (dest / "SKILL.md").write_text("local", encoding="utf-8")
             self.assertEqual(subprocess.run(cmd, capture_output=True).returncode, 2)
             self.assertEqual((dest / "SKILL.md").read_text(encoding="utf-8"), "local")
+            subprocess.run(cmd + ["--update"], check=True, capture_output=True)
+            self.assertEqual((dest / "SKILL.md").read_bytes(), (SKILL / "SKILL.md").read_bytes())

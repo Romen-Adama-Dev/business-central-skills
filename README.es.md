@@ -14,7 +14,7 @@ cd business-central-skills
 python install.py ~
 ```
 
-Se instala en `~/.claude/skills/business-central` y `~/.agents/skills/business-central`. Para limitar la instalación a un proyecto sustituye `~` por su ruta. Puedes elegir un solo cliente con `--cliente codex` o `--cliente claude`. Si ya existe una copia, el instalador se detiene. Para actualizar, compara los cambios y aparta la carpeta anterior antes de repetir la instalación.
+Se instala en `~/.claude/skills/business-central` y `~/.agents/skills/business-central`. Para limitar la instalación a un proyecto sustituye `~` por su ruta. Puedes elegir un solo cliente con `--cliente codex` o `--cliente claude`. Si ya existe una copia, el instalador se detiene. Tras un `git pull`, repite con `--update` para sustituir la copia instalada; los cambios locales de esa copia se pierden, así que guárdalos antes.
 
 Abre una sesión nueva y escribe `$business-central` en Codex o `/business-central` en Claude Code. Puedes pedir las explicaciones en castellano.
 
@@ -33,6 +33,8 @@ De cuatro pedidos ficticios solo A100 cumple los criterios. Prueba a cambiar el 
 - «Compara una interfaz con una codeunit sencilla para calcular tarifas de transporte».
 - «Inspecciona las herramientas MCP disponibles y dime qué puedo consultar con mis permisos. No modifiques datos».
 - «Diseña una tarea diaria de seguimiento. Incluye aprobación, reintentos, concurrencia y recuperación si el destino deja de responder».
+
+Antes de tocar páginas, informes, APIs o registro, repasa las [trampas comprobadas en proyectos reales](skills/business-central/references/pitfalls.md). Para compilar y probar sin VS Code, la [cadena de herramientas](skills/business-central/references/toolchain.md).
 
 Consulta la [guía de desarrollo en castellano](skills/business-central/references/desarrollo.md) y el [índice de módulos](skills/business-central/SKILL.md). Las guías avanzadas están en inglés.
 

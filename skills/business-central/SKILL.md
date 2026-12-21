@@ -17,6 +17,8 @@ Read only the relevant guides. Combine paths when a change crosses boundaries.
 | First extension or unfamiliar project | [First hour](references/start.md) | Minimal change, expected screen and verification |
 | Model a feature, refactor or integrate | [Design patterns](references/design.md) | Decision, alternative, failure boundary and test |
 | Diagnose, review, migrate, tune or test | [Engineering checklist](references/engineering.md) or [guía en español](references/desarrollo.md) | Evidence, smallest fix and regression case |
+| Change tables, pages, reports, APIs or posting code | [Field-tested pitfalls](references/pitfalls.md) | The matching failure case tested |
+| Compile, analyze or test without the editor | [Toolchain](references/toolchain.md) | Runtime, compiler, analyzer delta and what was not run |
 | Authentication, permissions or sensitive data | [Security](references/security.md) | Identity, allowed operations and denial tests |
 | Discover or design MCP tools | [MCP playbook](references/mcp.md) and [security](references/security.md) | Observed tools, scoped input, preview and verification |
 | Schedule or automate work | [Automation](references/automation.md) | Dry run, retry policy, reconciliation and stop condition |
@@ -49,4 +51,4 @@ python S/al_compilar.py .
 - Use `--symbols DIR` for a specific package cache. The reader chooses the highest version per publisher and name. Isolate the target dependency set when versions differ. Check the project's own source too. Source may be absent from a package. Validate generated signatures, namespace and visibility with the compiler.
 - Capture baseline diagnostics. Compilation needs a trusted AL compiler and symbols. Use `--alc PATH` if detection fails. Review enabled analyzers, ruleset and results. Default builds leave a temporary copy, log and output. Use `--in-place` only for requested in-project generation. Inspect generated translations and layouts.
 - For a bug, reproduce first and isolate the failing boundary. Write a failing case, make one focused change and rerun the case plus adjacent behavior. Prefer a documented sandbox reproduction when a test harness is unavailable.
-- Check the diff and untracked files. Report changed objects, exact checks, remaining uncertainties and rollback. Distinguish compiled tests from executed tests. Obtain specific authorization before publishing, changing schemas, posting, sending messages or performing live writes. Never escalate permissions to make a test pass.
+- Check the diff and untracked files. Report changed objects, exact checks, remaining uncertainties and rollback. State separately what compiled, what was published, which tests were executed and what remains unverified. Obtain specific authorization before publishing, changing schemas, posting, sending messages or performing live writes. Never escalate permissions to make a test pass.

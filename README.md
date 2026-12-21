@@ -20,7 +20,7 @@ python install.py ~
 
 This copies the skill to `~/.claude/skills/business-central` and `~/.agents/skills/business-central`. Replace `~` with an existing project path for a project install. Add `--client claude` or `--client codex` to install one copy. You can also copy the entire [skill folder](skills/business-central/SKILL.md) manually.
 
-Open a new session. Invoke `/business-central` in Claude Code or `$business-central` in Codex. The agent can also match tasks by description. The installer refuses to overwrite an existing destination. For updates, compare your local copy, save edits, move the old folder aside and rerun. To uninstall, remove only the installed business-central folder from the selected client.
+Open a new session. Invoke `/business-central` in Claude Code or `$business-central` in Codex. The agent can also match tasks by description. The installer refuses to overwrite an existing destination. After `git pull`, rerun with `--update` to replace the installed copy; local edits in that copy are discarded, so save them first. To uninstall, remove only the installed business-central folder from the selected client.
 
 ## Try it in a minute
 
@@ -39,6 +39,8 @@ Four synthetic orders are scanned. **A100** is the only candidate. The preview e
 | “Teach me AL by adding a read-only field to the Customer Card.” | [First hour](skills/business-central/references/start.md) |
 | “Should I use a subscriber or an interface for a new shipping provider?” | [Design patterns](skills/business-central/references/design.md) |
 | “This works in the UI but fails in a job. Find the first difference.” | [Debugging and AL tests](skills/business-central/references/engineering.md) |
+| “Before I merge this report extension, what usually breaks?” | [Field-tested pitfalls](skills/business-central/references/pitfalls.md) |
+| “Compile this app and its analyzers on a server without VS Code.” | [Toolchain](skills/business-central/references/toolchain.md) |
 | “Review this change for permission leaks and cross-company access.” | [Security](skills/business-central/references/security.md) |
 | “Which MCP tools can read orders in this sandbox? Make no changes.” | [MCP configuration and contracts](skills/business-central/references/mcp.md) |
 | “Design a daily follow-up job that survives a timeout without duplicates.” | [Automation and recovery](skills/business-central/references/automation.md) |
