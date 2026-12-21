@@ -50,4 +50,4 @@ Comprueba las sugerencias de IDs frente a otras apps y reservas. El lector selec
 
 La conexión MCP, los permisos y la programación de tareas dependen de tu entorno. No se incluyen credenciales, servidores, paquetes de Microsoft ni acceso a empresas.
 
-[Contribuir](CONTRIBUTING.md) · [Referencias](ACKNOWLEDGMENTS.md) · [Evaluaciones](evals/scenarios.md)
+[Hoja de ruta](ROADMAP.md) · [Contribuir](CONTRIBUTING.md) · [Referencias](ACKNOWLEDGMENTS.md) · [Evaluaciones](evals/scenarios.md)

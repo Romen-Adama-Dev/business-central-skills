@@ -69,4 +69,4 @@ The AL helpers use exit code 0 for success, 1 for a failed check, insufficient I
 
 MCP connectivity and sandbox permissions come from your host and Business Central configuration. The skill does not install a server, grant access, schedule jobs or deploy extensions. Check examples against your runtime. Keep tenant data, private code and credentials out of issues.
 
-See [contributing](CONTRIBUTING.md), [behavior checks](evals/scenarios.md), [design references](ACKNOWLEDGMENTS.md) and the [MIT license](LICENSE). Independent community project.
+See the [roadmap](ROADMAP.md), [contributing](CONTRIBUTING.md), [behavior checks](evals/scenarios.md), [design references](ACKNOWLEDGMENTS.md) and the [MIT license](LICENSE). Independent community project.
