@@ -11,8 +11,8 @@ HERE = Path(__file__).resolve().parent
 APP = HERE / "fixtures/app"
 SKILL = HERE.parent / "skills/business-central"
 GUIDES = [
-    "start", "engineering pitfalls", "design", "engineering", "mcp security", "mcp",
-    "automation", "automation", "pitfalls", "toolchain", "engineering pitfalls", "engineering pitfalls",
+    "start", "engineering pitfalls evidence", "design evidence", "engineering", "mcp security", "mcp evidence",
+    "automation", "automation evidence", "pitfalls evidence", "toolchain", "engineering pitfalls", "engineering pitfalls evidence",
 ]
 MODELS = {"claude": "claude-sonnet-4-6", "codex": "gpt-6-luna"}
 

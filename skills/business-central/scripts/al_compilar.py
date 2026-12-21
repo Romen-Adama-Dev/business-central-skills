@@ -207,7 +207,12 @@ def compilar(args):
 
     simbolos = Path(args.simbolos).resolve() if args.simbolos else (proyecto / (cache_repo or ".alpackages")).resolve()
     paquetes = list(simbolos.glob("*.app")) if simbolos.is_dir() else []
-    if not paquetes:
+    if args.standalone:
+        if args.simbolos or any(app.get(k) for k in ("platform", "application", "dependencies")):
+            raise Entorno(tr("Standalone builds require no dependencies or symbol path.",
+                             "La compilación autónoma requiere una app sin dependencias ni ruta de símbolos."))
+        paquetes = []
+    elif not paquetes:
         raise Entorno(tr(
                     "No symbols in {}. Run AL: Download Symbols or use --symbols DIR.",
                     "No hay símbolos en {}. Descárgalos («AL: Download symbols») o pasa --simbolos DIR.").format(simbolos))
@@ -231,6 +236,9 @@ def compilar(args):
     antes = cambios_git(proyecto) if args.entrega else None
 
     temporal = Path(tempfile.mkdtemp(prefix="al-compilar-"))
+    if args.standalone:
+        simbolos = temporal / "symbols"
+        simbolos.mkdir()
     if args.entrega:
         raiz, salida = proyecto, Path(args.salida).resolve() if args.salida else proyecto
     else:
@@ -348,6 +356,9 @@ Exit 0 for success, 1 for build failure, 2 for environment errors.""", __doc__)
                     "diagnostic limit per severity (default 25)",
                     "diagnósticos que se listan de cada nivel (por defecto 25)"))
     p.add_argument("--alc", help=tr("path to alc, alc.exe or alc.dll (or set ALC)", "ruta a alc, alc.exe o alc.dll (o variable ALC)"))
+    p.add_argument("--standalone", "--autonomo", action="store_true",
+                   help=tr("compile a dependency-free app with an empty symbol cache",
+                           "compilar una app sin dependencias con una caché vacía"))
     args = p.parse_args(argv)
     try:
         return compilar(args)
