@@ -21,12 +21,16 @@ This started as a study project: how far can a single, lightweight skill take an
 - [x] Translation helper: report labels missing from each XLIFF target file.
 - [x] Upgrade guide: [worked example](skills/business-central/references/upgrade.md) with an upgrade tag and rerun cases. It compiles. The rerun was not executed on a server.
 - [x] Guides for [transactions](skills/business-central/references/transactions.md), [testing](skills/business-central/references/testing.md) and [performance](skills/business-central/references/performance.md).
-- [x] Repeat the evaluation with three draws per cell, blind grading and a second seeded app that the guides were not tuned on.
-- [ ] ID inventory: read ranges reserved by other apps from their packages, not only from local source.
-- [ ] Permission helper: resolve what the included standard sets grant.
+- [x] Repeat the evaluation with three draws per cell, blind grading and a second seeded app. Case 13 informed later guide edits.
+
+## v0.4 review
+
+- [x] [Independent audit](evals/results/audit-v0.3.md) and [four-arm comparison](evals/results/2026-12-21-v0.4.md) with a new third fixture.
+- [x] ID inventory: read ranges reserved by other apps from their packages, not only from local source.
+- [x] Permission helper: resolve what the included standard sets grant.
 - [ ] Run the upgrade example and the AL test facts in a container, and publish the output.
-- [ ] Report guide: worked example that adds a layout with a report extension and selects it for one run.
-- [ ] Spanish localization notes: SII, VeriFactu, IGIC and electronic invoicing touchpoints an extension must respect.
+- [x] Report guide: worked example that adds a layout with a report extension and selects it for one run.
+- [x] Spanish localization notes: SII, VeriFactu, IGIC and electronic invoicing touchpoints an extension must respect.
 
 ## Later: v1.0, beyond one skill
 

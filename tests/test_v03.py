@@ -169,7 +169,7 @@ class HeldOutFixture(unittest.TestCase):
 
     def test_guides_exist_and_prompt_is_clean(self):
         for version, guides in run.ALL_GUIDES.items():
-            self.assertEqual(len(guides), 13, version)
+            self.assertEqual(len(guides), 14 if version == "v0.4" else 13, version)
         for names in run.ALL_GUIDES["v0.3"]:
             for name in names.split():
                 self.assertTrue((run.SKILL / "references" / f"{name}.md").is_file(), name)

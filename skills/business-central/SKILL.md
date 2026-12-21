@@ -20,6 +20,7 @@ Read only the relevant guides. Combine paths when a change crosses boundaries.
 | Change tables, pages, reports, APIs or posting code | [Field-tested pitfalls](references/pitfalls.md) | The matching failure case tested |
 | Posting events, commits, locks, numbering, background tasks or retries | [Transactions](references/transactions.md) | Position against the commit, preview, rollback and duplicate each answered |
 | Write tests, fix a bug or claim a result | [Testing and debugging](references/testing.md) | Failing case first, then the run that proves the claim |
+| One-run report layout or Spanish localization | [Report](references/report-run.md) · [Spain](references/localization-es.md) | Verify output and destination |
 | Slow page, report, loop or API | [Performance](references/performance.md) | Number before, one change, number after |
 | Replace or move published data | [Upgrade example](references/upgrade.md) | Tag scope, rerun and second company tested |
 | Compile, analyze or test without the editor | [Toolchain](references/toolchain.md) | Runtime, compiler, analyzer delta and what was not run |

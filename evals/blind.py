@@ -37,6 +37,8 @@ def final_text(path):
 
 
 def pack(out, sources):
+    if (out / "key.json").exists():
+        raise ValueError("Choose a fresh packet directory")
     cells = []
     for source in sources:
         label, folder = source.split("=", 1)
@@ -48,7 +50,7 @@ def pack(out, sources):
             text, problems = final_text(path)
             cells.append({"case": int(case), "client": client, "arm": "off" if arm == "off" else label,
                           "run": Path(folder).name, "text": text, "problems": problems})
-    random.Random(20261221).shuffle(cells)
+    random.SystemRandom().shuffle(cells)
     out.mkdir(parents=True, exist_ok=True)
     key = {}
     for case in sorted({cell["case"] for cell in cells}):
@@ -68,12 +70,20 @@ def tally(out):
     key = json.loads((out / "key.json").read_text(encoding="utf-8"))
     votes = {}
     for path in sorted((out / "grades").glob("*.json")):
+        seen = set()
         for grade in json.loads(path.read_text(encoding="utf-8"))["grades"]:
+            if grade["id"] in seen or grade["id"] not in key or type(grade["pass"]) is not bool:
+                raise ValueError(f"Invalid grade in {path.name}")
+            seen.add(grade["id"])
             votes.setdefault(grade["id"], []).append(grade)
     rulings = out / "rulings.json"
     rulings = json.loads(rulings.read_text(encoding="utf-8")) if rulings.is_file() else {}
     split = sorted(i for i, v in votes.items() if len({g["pass"] for g in v}) > 1)
-    graded = [i for i in key if i in votes]
+    if any(len(votes.get(i, [])) != 2 for i in key):
+        raise ValueError("Expected two independent votes per response")
+    if any(i not in split or type(v) is not bool for i, v in rulings.items()):
+        raise ValueError("Invalid ruling")
+    graded = list(key)
     print(f"graded {len(graded)}/{len(key)} · graders disagree on {len(split)} · ruled {len([i for i in split if i in rulings])}")
     print("unruled:", " ".join(i for i in split if i not in rulings) or "none")
     table, hits = {}, {}

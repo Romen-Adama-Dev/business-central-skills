@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition">
+  <DataSources>
+    <DataSource Name="Sample"><ConnectionProperties><DataProvider>SQL</DataProvider><ConnectString /></ConnectionProperties></DataSource>
+  </DataSources>
+  <DataSets>
+    <DataSet Name="DataSet_Result">
+      <Query><DataSourceName>Sample</DataSourceName><CommandText /></Query>
+      <Fields><Field Name="SequenceNo"><DataField>SequenceNo</DataField></Field></Fields>
+    </DataSet>
+  </DataSets>
+  <ReportSections>
+    <ReportSection>
+      <Body>
+        <ReportItems>
+          <Textbox Name="SequenceLabel">
+            <Paragraphs><Paragraph><TextRuns><TextRun>
+              <Value>="Standard " &amp; First(Fields!SequenceNo.Value, "DataSet_Result")</Value>
+              <Style><FontSize>16pt</FontSize></Style>
+            </TextRun></TextRuns></Paragraph></Paragraphs>
+            <Height>1cm</Height><Width>7cm</Width>
+          </Textbox>
+        </ReportItems>
+        <Height>1cm</Height>
+      </Body>
+      <Width>8cm</Width>
+      <Page><PageHeight>29.7cm</PageHeight><PageWidth>21cm</PageWidth></Page>
+    </ReportSection>
+  </ReportSections>
+</Report>

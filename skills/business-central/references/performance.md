@@ -16,8 +16,8 @@ Report the command, the row count, the three readings before and after, and what
 
 | Pattern in the code | Change | Check |
 | --- | --- | --- |
-| Loop that reads a few fields of a wide table | `SetLoadFields` before the read | Touching another field triggers an extra read per row. Leave it out for records that are inserted, deleted, renamed or copied to a temporary table. |
-| `CalcFields` inside a loop | `SetAutoCalcFields` before `FindSet` | One statement per call otherwise |
+| Loop that reads a few fields of a wide table | `SetLoadFields` before the read | Touching another field can trigger a just-in-time read. Leave it out for records that are inserted, deleted, renamed or copied to a temporary table. |
+| `CalcFields` inside a loop | `SetAutoCalcFields` before `FindSet` | A cached result may avoid a statement |
 | Loop that sums a column | `CalcSums`, with a SIFT key that holds every summed and filtered field | The key is ignored when one field is missing |
 | `FindSet` to read one row, or `FindFirst` to loop | `FindFirst` for one row, `FindSet` for traversal | CodeCop AA0175, AA0181, AA0233 |
 | Nested loops joining tables | Query object | Results are not cached, so measure both |

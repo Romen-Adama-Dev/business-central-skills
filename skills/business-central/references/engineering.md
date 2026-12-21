@@ -9,6 +9,8 @@
 
 ## Review a diff in five passes
 
+Inventory every changed object first. Check each extension control for explicit ApplicationArea, even when the page sets it. For posting, cover timing, preview, rollback and repeated delivery separately.
+
 | Pass | Evidence to collect |
 | --- | --- |
 | Correctness | Preconditions, field validation order, rounding, date boundaries, blank values, filters and record state after errors |
