@@ -22,7 +22,7 @@ def escribir(raiz, ruta, texto):
 def ejecutar(modulo, argumentos):
     salida = io.StringIO()
     with contextlib.redirect_stdout(salida), contextlib.redirect_stderr(salida):
-        codigo = modulo.main(argumentos)
+        codigo = modulo.main(["--lang", "es", *argumentos])
     return codigo, salida.getvalue()
 
 

@@ -63,7 +63,7 @@ class PublicExamples(unittest.TestCase):
                 apps.append(al_ids.leer_app(folder, []))
             errors, _ = al_ids.revisar(apps, root)
             self.assertEqual(len(errors), 1)
-            self.assertIn("campo 50101", errors[0])
+            self.assertIn("field 50101", errors[0])
 
     def test_install_and_preserve_local_edits(self):
         with tempfile.TemporaryDirectory() as tmp:

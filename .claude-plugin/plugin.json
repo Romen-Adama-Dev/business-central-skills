@@ -1,0 +1,10 @@
+{
+  "name": "business-central",
+  "version": "0.2.0",
+  "description": "Develop and review Business Central AL extensions, inspect local symbols and plan MCP workflows.",
+  "author": {
+    "name": "Romén"
+  },
+  "repository": "https://github.com/Romen-Adama-Dev/business-central-skills",
+  "license": "MIT"
+}
