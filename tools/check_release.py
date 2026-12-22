@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 import sys
 
-import al_simbolos as symbols
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/business-central/scripts"))
+import al_simbolos as symbols  # noqa: E402
 
 # One entry per cited external object. Built-in types/triggers are compiler checks.
 CONTRACT = {
@@ -79,7 +80,7 @@ def main():
     parser.add_argument("--save", type=Path, help="write a new candidate index without overwriting")
     args = parser.parse_args()
     if not any(args.symbols.glob("*.app")):
-        parser.error("Missing packages. Run doctor.ps1 or doctor.sh")
+        parser.error("No .app packages in that folder")
     current = snapshot(args.symbols)
     previous = json.loads(args.baseline.read_text(encoding="utf-8"))
     changes = 0

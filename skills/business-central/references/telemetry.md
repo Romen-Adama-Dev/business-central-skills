@@ -16,12 +16,12 @@ codeunit 50123 "LAB Export Trace"
 }
 ```
 
-In an authorized publisher resource, use this read-only [KQL query](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/telemetry-analyze-with-kql). Verify the event ID and time range before attributing a spike to a release.
+Business Central [prefixes custom events](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-instrument-application-for-telemetry-app-insights): the event ID arrives as `ALLAB0001` and the dimension key as `alstage`. In an authorized publisher resource, use this read-only [KQL query](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/telemetry-analyze-with-kql). Verify the event ID and time range before attributing a spike to a release.
 
 ```kusto
 traces
 | where timestamp > ago(24h)
-| where tostring(customDimensions.eventId) == "LAB0001"
+| where tostring(customDimensions.eventId) == "ALLAB0001"
 | summarize deferrals=count() by bin(timestamp, 1h)
 | order by timestamp asc
 ```

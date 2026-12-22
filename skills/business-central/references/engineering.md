@@ -38,5 +38,3 @@ Report severity, path and line, trigger, impact, fix and test. Separate confirme
 ## Release evidence
 
 List the target runtime, manifest and dependency changes, baseline versus new warnings, functional checks, permission changes and any data conversion. Describe how to pause jobs and recover persisted data. Reinstalling an older package may not undo schema changes. Stop before deployment unless authorized for that environment.
-
-Before reporting a missing Get result, check the field type and calculation on the next line. Scan outgoing request arguments for credentials on every review.

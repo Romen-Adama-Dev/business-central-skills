@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.1 — Unreleased
+
+- Fixed the telemetry query, which filtered on an event ID Business Central never emits, and the report check, which did not show the layout of the next run.
+- Fixed the container test runner's result path and moved the runner out of the installed skill. It has still never run against a container.
+- Removed three guide sentences written from the failing answers of evaluation cases. Two others, in design and upgrade, were removed, measured and restored.
+- Each plugin now installs only its skill folder, with its manifest in the marketplace file so Codex keeps the short skill name. The Codex command pins the installer version.
+- Moved the setup paragraph out of SKILL.md and the release checker to tools/.
+- Added the optional `bc-learn` skill with eleven labs and a local progress record. Ten labs have an AL starter, and those compile.
+- Added an offline tutor script for a local Ollama server. It refuses redirects, names that are not loopback literals and guides outside the references folder. Tested against a mock server only.
+- Added four held-out cases, six draws per cell and the [v0.5.1 results](evals/results/2026-12-22-v0.5.1.md), including the [audit of v0.5](evals/results/audit-v0.5.md).
+
 ## 0.5.0 — Unreleased
 
 - Added one-command marketplace and Codex instructions, environment diagnostics and an offline symbol contract check.

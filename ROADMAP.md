@@ -36,7 +36,7 @@ This started as a study project: how far can a single, lightweight skill take an
 
 - [x] One-command marketplace and Codex installs from a clean directory.
 - [x] Dependency diagnosis, recovery commands and explicit verification limits.
-- [ ] Local-only container test runner with demonstrated test and upgrade results.
+- [ ] Local-only container test runner with demonstrated test and upgrade results. The script is in examples/local-tests and has never run.
 - [x] Retest every weak v0.4 case after an isolated change.
 - [x] Compile examples for reports, Spain, distribution, telemetry and APIs.
 - [x] Compare guide dependencies on two Business Central versions.
@@ -45,10 +45,12 @@ This started as a study project: how far can a single, lightweight skill take an
 
 Keep optional material behind a single route. Do not bundle models, course copies, compilers or symbols.
 
-- [ ] **v0.6 · Learn by building.** Map [MB-820 study objectives](https://learn.microsoft.com/credentials/certifications/resources/study-guides/mb-820) to short original AL labs. Pick one objective, attempt a failing example, ask for a hint and prove the fix on a new input. Record progress locally by objective. Begin with records, page extensions and permission checks. Test transfer to a second unseen project after one week.
+- [x] **Learn by building.** The optional [bc-learn](skills/bc-learn/SKILL.md) skill has eleven original labs, ten of them with a compiled AL starter, across the six [MB-820 areas](https://learn.microsoft.com/credentials/certifications/resources/study-guides/mb-820) and a local progress record.
+- [ ] **Learn by building, measured.** Test with real learners and check transfer to an unseen project after one week. Nothing about learning has been measured yet.
 - [ ] **v0.6 · Local review before model review.** Generate a file inventory with operation lines, flag likely omitted ApplicationArea and FlowField reads, then ask for counterexamples. Measure false positives on clean controls alongside cases 12 and 13.
-- [ ] **v0.7 · Optional offline tutor.** Load one short lesson and one synthetic example through [Ollama](https://docs.ollama.com/faq). Preload the model, disable cloud features, bind to loopback, block external traffic and disable remote tools and fallback. Require an offline smoke test with a synthetic marker and network trace before claiming privacy. Test small context budgets against the same rubric.
-- [ ] **v0.8 · [Antigravity](https://antigravity.google/docs/skills/) compatibility.** Try native discovery first. Keep a single source for the skill and add a thin adapter only if needed. Verify installation, the offline demo, symbol lookup and refusal of a cloud target.
+- [x] **Offline tutor, request side.** [tools/offline_tutor.py](tools/README.md) sends a compact core and one guide to a loopback Ollama server and refuses remote hosts and remote models.
+- [ ] **Offline tutor, measured.** Run it against a real local model with a network trace, and grade its answers with the same rubric before recommending it.
+- [ ] **[Antigravity](https://antigravity.google/docs/skills/).** Its documentation names `~/.agents/skills`, where the Codex command already installs. Verify discovery, the offline demo and a symbol lookup in that client.
 - [ ] **Cross-platform development.** Expand the Linux and macOS standalone compiler smoke test to a real dependency cache supplied outside Git. Verify IDE completion and debugging separately from compilation. Keep Windows container tests distinct.
 
 ## Later: v1.0, beyond one skill

@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "skills/business-central/scripts"
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(ROOT / "evals"))
+sys.path.insert(0, str(ROOT / "tools"))
 import check_release
 import doctor
 import run
@@ -70,7 +71,7 @@ class DailyUse(unittest.TestCase):
         self.assertEqual(json.loads(baseline.read_text())["table Sample"], "old")
 
     def test_all_prompts(self):
-        for case in range(1, 17):
+        for case in range(1, 21):
             request = run.prompt(case, False).split("Request: ")[-1]
             self.assertTrue(request.strip())
             for guides in run.ALL_GUIDES.values():
@@ -78,6 +79,11 @@ class DailyUse(unittest.TestCase):
                 self.assertEqual(prompt.split("Request: ")[-1], request)
                 self.assertNotIn("Require distinct ledger reporting", prompt)
                 self.assertNotIn("Fail persistent default edits", prompt)
+                self.assertNotIn("Require all of", prompt)
+
+    def test_v04_gets_its_own_report_and_localization_guides(self):
+        for case, title in ((15, "one run"), (16, "España")):
+            self.assertIn(title, run.prompt(case, True, guides=run.ALL_GUIDES["v0.4"]))
 
     @unittest.skipUnless(os.name == "nt", "Windows PowerShell guard")
     def test_local_runner_rejects_nonlocal_targets(self):
@@ -88,7 +94,7 @@ class DailyUse(unittest.TestCase):
         ]:
             env = dict(os.environ, DOCKER_CONTEXT="", DOCKER_TLS_VERIFY="", DOCKER_HOST=override)
             result = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "RemoteSigned",
-                                     "-File", str(SCRIPTS / "local-tests.ps1"), "-Container", name,
+                                     "-File", str(ROOT / "examples/local-tests/local-tests.ps1"), "-Container", name,
                                      "-App", "absent", "-Tests", "absent", "-TestAppId",
                                      "00000000-0000-0000-0000-000000000001"],
                                     capture_output=True, env=env, timeout=30)

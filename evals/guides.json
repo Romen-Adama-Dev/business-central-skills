@@ -43,7 +43,13 @@
     "engineering upgrade",
     "engineering pitfalls transactions evidence",
     "engineering pitfalls transactions evidence",
-    "engineering pitfalls transactions evidence"
+    "engineering pitfalls transactions evidence",
+    "report-run",
+    "localization-es",
+    "pitfalls",
+    "engineering",
+    "engineering",
+    "performance"
   ],
   "v0.5": [
     "start",
@@ -61,6 +67,32 @@
     "engineering pitfalls transactions evidence",
     "engineering pitfalls transactions evidence",
     "report-run",
-    "localization-es"
+    "localization-es",
+    "api-contract",
+    "telemetry",
+    "distribution",
+    "performance"
+  ],
+  "v0.5.1": [
+    "start",
+    "engineering transactions evidence",
+    "design evidence",
+    "engineering",
+    "mcp security",
+    "mcp evidence",
+    "automation",
+    "automation transactions evidence",
+    "pitfalls evidence",
+    "toolchain testing",
+    "engineering upgrade",
+    "engineering pitfalls transactions evidence",
+    "engineering pitfalls transactions evidence",
+    "engineering pitfalls transactions evidence",
+    "report-run",
+    "localization-es",
+    "api-contract",
+    "telemetry",
+    "distribution",
+    "performance"
   ]
 }

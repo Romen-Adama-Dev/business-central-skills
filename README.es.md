@@ -1,20 +1,32 @@
 # Business Central Skills
 
-Claude Code · [marketplace](https://code.claude.com/docs/en/discover-plugins)
+[![Tests](https://github.com/Romen-Adama-Dev/business-central-skills/actions/workflows/tests.yml/badge.svg)](https://github.com/Romen-Adama-Dev/business-central-skills/actions/workflows/tests.yml)
+[![Licencia: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[English](README.md)
+
+Una skill de agente para **Microsoft Dynamics 365 Business Central** en Claude Code y Codex. Pídele que compruebe la firma de un evento en los símbolos locales, que revise un suscriptor de registro, que planifique un upgrade o que compile una app AL sin el editor. Un solo [SKILL.md](skills/business-central/SKILL.md) lleva cada petición a una guía concreta, y las herramientas se ejecutan en local, sin tenant ni credenciales.
+
+Una segunda skill opcional, [bc-learn](skills/bc-learn/SKILL.md), enseña AL con once laboratorios pequeños agrupados por las seis áreas del examen MB-820.
+
+## Instalación
+
+Claude Code, desde el [marketplace de plugins](https://code.claude.com/docs/en/discover-plugins) de este repositorio:
 
 ```sh
 claude plugin install business-central --marketplace Romen-Adama-Dev/business-central-skills
+claude plugin install bc-learn@business-central-skills
 ```
 
-[Codex](https://developers.openai.com/codex/skills/) · [skills CLI](https://github.com/vercel-labs/skills)
+[Codex](https://developers.openai.com/codex/skills/), con la [CLI skills](https://github.com/vercel-labs/skills) fijada en la versión con la que se probaron estos comandos:
 
 ```sh
-npx --yes skills add Romen-Adama-Dev/business-central-skills --skill business-central --agent codex --global --yes
+npx --yes skills@1.12.2 add Romen-Adama-Dev/business-central-skills --skill business-central --agent codex --global --yes
+npx --yes skills@1.12.2 add Romen-Adama-Dev/business-central-skills --skill bc-learn --agent codex --global --yes
 ```
 
-Elige uno. Necesitas Git y el cliente instalado, además de Node.js con npx para Codex. En PowerShell puedes usar `npx.cmd`. Ambos comandos instalan desde main para tu usuario. Evita duplicar una copia manual. [English](README.md) · [MIT](LICENSE)
+La segunda línea de cada bloque es opcional. Necesitas Git y el cliente, además de Node.js para los comandos de Codex. En PowerShell puedes escribir `npx.cmd`. Cada comando instala solo la carpeta de esa skill, desde main, para tu usuario. Los comandos de Codex copian en `~/.agents/skills`, la carpeta que [Antigravity](https://antigravity.google/docs/skills) documenta también como ubicación compartida. Ese cliente no se ha probado aquí.
 
-En una sesión nueva prueba `/business-central:business-central` en Claude o `$business-central` en Codex y pide «Ejecuta la demo local de pedidos incluida y dime qué cambiaría, sin enviar nada». El agente debe encontrar la carpeta de la skill instalada. Espera cuatro pedidos, solo A100 candidato y cero cambios.
+En una sesión nueva prueba `/business-central:business-central` en Claude o `$business-central` en Codex y pide «Ejecuta la demo local de pedidos incluida y dime qué cambiaría, sin enviar nada». Espera cuatro pedidos, solo A100 candidato y cero cambios.
 
 Para actualizar Claude Code:
 
@@ -25,11 +37,11 @@ claude plugin update business-central@business-central-skills
 
 Los ejemplos de terminal siguientes usan un clon opcional y Python 3.10+.
 
-Consulta la [última evaluación comparativa](evals/results/2026-12-22-v0.5.md), la [primera](evals/results/2026-12-21.md) y el [procedimiento](evals/run.md) para distinguir la medición de la prueba de instalación.
+Consulta la [última evaluación](evals/results/2026-12-22-v0.5.1.md), la [auditoría que la motivó](evals/results/audit-v0.5.md), la [comparación de 16 casos](evals/results/2026-12-22-v0.5.md), la [primera](evals/results/2026-12-21.md) y el [procedimiento](evals/run.md) para distinguir la medición de la prueba de instalación.
 
 ## Diagnóstico local
 
-Ejemplos compilados con runtime 16.0 y símbolos de BC 28.5. También se compararon 27 entradas con BC 27.3. Desde el proyecto, usa la ruta de la skill instalada. En PowerShell ejecuta `& "$HOME/.agents/skills/business-central/scripts/doctor.ps1"` para Codex. En Linux o macOS ejecuta `sh "$HOME/.agents/skills/business-central/scripts/doctor.sh"`. Para Claude pide al agente que ejecute el diagnóstico del plugin activo. [Salidas y recuperación](evals/results/v0.5-doctor.md). El ejecutor de contenedores es experimental y puede publicar solo en el laboratorio local marcado para ello.
+Ejemplos compilados con runtime 16.0 y símbolos de BC 28.5. También se compararon 27 entradas con BC 27.3. Desde el proyecto, usa la ruta de la skill instalada. Para Codex en Windows ejecuta `powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.agents\skills\business-central\scripts\doctor.ps1"`, porque la política por defecto bloquea los scripts. En Linux o macOS ejecuta `sh "$HOME/.agents/skills/business-central/scripts/doctor.sh"`. Para Claude pide al agente que ejecute el diagnóstico del plugin activo. [Salidas y recuperación](evals/results/v0.5-doctor.md). El repositorio incluye, fuera de las skills instaladas, un [ejecutor de pruebas en contenedor](examples/local-tests/README.md) y un [tutor offline para Ollama](tools/README.md). Ninguno se ha ejecutado contra el sistema real.
 
 ## Prueba sin credenciales
 
