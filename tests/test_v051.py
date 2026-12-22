@@ -19,6 +19,8 @@ import progress
 
 class Mock(http.server.BaseHTTPRequestHandler):
     seen = []
+    redirect = False
+    counts = {"prompt_eval_count": 3000, "eval_count": 200}
 
     def reply(self, body):
         data = json.dumps(body).encode()
@@ -28,11 +30,16 @@ class Mock(http.server.BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
+        if Mock.redirect:
+            self.send_response(302)
+            self.send_header("Location", "http://example.invalid/api/tags")
+            self.end_headers()
+            return
         self.reply({"models": [{"name": "small:latest"}, {"name": "big:latest", "remote_host": "https://example.invalid"}]})
 
     def do_POST(self):
         Mock.seen.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
-        self.reply({"message": {"content": "mock answer"}})
+        self.reply({"message": {"content": "mock answer"}, **Mock.counts})
 
     def log_message(self, *args):
         pass
@@ -71,6 +78,7 @@ class Offline(unittest.TestCase):
         for args, reason in [
             (("--model", "small", "--host", "example.invalid:11434"), "Loopback"),
             (("--model", "small", "--host", "10.0.0.5:11434"), "Loopback"),
+            (("--model", "small", "--host", "localhost:11434"), "Loopback"),
             (("--model", "big", "--host", self.host), "cloud"),
             (("--model", "absent", "--host", self.host), "not pulled"),
         ]:
@@ -85,7 +93,33 @@ class Offline(unittest.TestCase):
                 offline_tutor.budget(offline_tutor.compose(skill, guide.stem, "x"), 8192)
         code, _, err = self.run_tool("x", "--guide", "pitfalls", "--num-ctx", "2048", "--dry-run")
         self.assertEqual(code, 2)
-        self.assertIn("Nothing is truncated", err)
+        self.assertIn("rough estimate", err)
+
+    def test_a_redirect_is_refused_and_nothing_else_is_requested(self):
+        before = len(Mock.seen)
+        Mock.redirect = True
+        self.addCleanup(setattr, Mock, "redirect", False)
+        code, _, err = self.run_tool("x", "--guide", "transactions", "--model", "small", "--host", self.host)
+        self.assertEqual(code, 2)
+        self.assertIn("redirect", err)
+        self.assertEqual(len(Mock.seen), before)
+
+    def test_guides_come_only_from_the_references_folder(self):
+        for guide in ("../../../tools/core", "..\\..\\..\\tools\\core", "/etc/passwd", "missing"):
+            code, _, err = self.run_tool("x", "--guide", guide, "--dry-run")
+            self.assertEqual(code, 2, guide)
+            self.assertIn("Unknown guide", err)
+
+    def test_a_full_context_is_reported_from_the_server_count(self):
+        self.addCleanup(setattr, Mock, "counts", Mock.counts)
+        Mock.counts = {"prompt_eval_count": 8192, "eval_count": 0}
+        code, out, err = self.run_tool("x", "--guide", "transactions", "--model", "small", "--host", self.host)
+        self.assertEqual((code, out.strip()), (1, "mock answer"))
+        self.assertIn("was filled", err)
+        Mock.counts = {}
+        code, _, err = self.run_tool("x", "--guide", "transactions", "--model", "small", "--host", self.host)
+        self.assertEqual(code, 0)
+        self.assertIn("did not report", err)
 
 
 class Learning(unittest.TestCase):
