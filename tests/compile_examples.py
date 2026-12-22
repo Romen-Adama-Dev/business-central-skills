@@ -43,6 +43,12 @@ def main():
             blocks = re.findall(r"```al\n(.*?)```", text, flags=re.S)
             for name, block in zip(names, blocks, strict=True):
                 (folder / name).write_text(block, encoding="utf-8")
+        suffix = {"tableextension": "TableExt", "pageextension": "PageExt"}
+        for lab in sorted((SKILL.parent / "bc-learn/references").glob("*.md")):
+            for block in re.findall(r"```al\n(.*?)```", lab.read_text(encoding="utf-8"), flags=re.S):
+                kind, name = re.match(r'(\w+) \d+ "([^"]+)"', block).groups()
+                name = name.replace(" ", "") + "." + suffix.get(kind, kind.capitalize()) + ".al"
+                (folder / name).write_text(block, encoding="utf-8")
         return subprocess.run([
             sys.executable, str(SKILL / "scripts/al_compilar.py"), tmp,
             "--symbols", str(args.symbols.resolve()), "--analyzers", "CodeCop", "--output", tmp,
