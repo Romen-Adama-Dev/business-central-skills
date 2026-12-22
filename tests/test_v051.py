@@ -121,6 +121,18 @@ class Offline(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("did not report", err)
 
+    def test_the_answer_is_limited_and_a_cut_answer_is_reported(self):
+        # qwen2.5-coder:7b on Ollama 0.40.15 wrote 11,947 tokens into a context of 4,120.
+        self.addCleanup(setattr, Mock, "counts", Mock.counts)
+        Mock.counts = {"prompt_eval_count": 2000, "eval_count": 900, "done_reason": "length"}
+        code, _, err = self.run_tool("x", "--guide", "transactions", "--model", "small", "--host", self.host, "--num-ctx", "4096")
+        self.assertEqual(code, 1)
+        self.assertIn("was cut", err)
+        options = Mock.seen[-1]["options"]
+        prompt = len(Mock.seen[-1]["messages"][0]["content"])
+        self.assertEqual(options["num_predict"], 4096 - prompt // 3)
+        self.assertGreaterEqual(options["num_predict"], offline_tutor.RESERVE)
+
 
 class Learning(unittest.TestCase):
     def test_every_lab_has_goal_starter_hint_and_proof(self):
@@ -156,6 +168,13 @@ class Packaging(unittest.TestCase):
             self.assertIn(f"name: {plugin['name']}\n", (folder / "SKILL.md").read_text(encoding="utf-8"))
             self.assertEqual((folder / "LICENSE").read_bytes(), (ROOT / "LICENSE").read_bytes())
             self.assertFalse(list(folder.rglob("expected*.json")))
+
+    def test_both_readmes_give_the_install_without_the_marketplace_option(self):
+        # Claude Code 2.1.220 on macOS rejects `plugin install --marketplace`.
+        for name in ("README.md", "README.es.md"):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            self.assertIn("claude plugin marketplace add Romen-Adama-Dev/business-central-skills", text)
+            self.assertIn("claude plugin install business-central@business-central-skills", text)
 
     def test_audit_fixes_stay_fixed(self):
         refs = ROOT / "skills/business-central/references"

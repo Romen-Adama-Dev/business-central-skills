@@ -49,9 +49,9 @@ Keep optional material behind a single route. Do not bundle models, course copie
 - [ ] **Learn by building, measured.** Test with real learners and check transfer to an unseen project after one week. Nothing about learning has been measured yet.
 - [ ] **v0.6 · Local review before model review.** Generate a file inventory with operation lines, flag likely omitted ApplicationArea and FlowField reads, then ask for counterexamples. Measure false positives on clean controls alongside cases 12 and 13.
 - [x] **Offline tutor, request side.** [tools/offline_tutor.py](tools/README.md) sends a compact core and one guide to a loopback Ollama server and refuses remote hosts and remote models.
-- [ ] **Offline tutor, measured.** Run it against a real local model with a network trace, and grade its answers with the same rubric before recommending it.
+- [ ] **Offline tutor, measured.** Run it against a real local model with a network trace, and grade its answers with the same rubric before recommending it. The [macOS checks](evals/results/2026-12-22-macos.md) ran two models with a socket trace: 2 and 0 of 12 passed, graded non-blind by one person. Not recommended on that evidence.
 - [ ] **[Antigravity](https://antigravity.google/docs/skills/).** Its documentation names `~/.agents/skills`, where the Codex command already installs. Verify discovery, the offline demo and a symbol lookup in that client.
-- [ ] **Cross-platform development.** Expand the Linux and macOS standalone compiler smoke test to a real dependency cache supplied outside Git. Verify IDE completion and debugging separately from compilation. Keep Windows container tests distinct.
+- [ ] **Cross-platform development.** Expand the Linux and macOS standalone compiler smoke test to a real dependency cache supplied outside Git. Verify IDE completion and debugging separately from compilation. Keep Windows container tests distinct. The guide examples compiled on a Mac against 27.3 and 28.1 caches, [by hand](evals/results/2026-12-22-macos.md), not in CI.
 
 ## Later: v1.0, beyond one skill
 

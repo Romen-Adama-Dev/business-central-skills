@@ -9,7 +9,7 @@ python -m unittest discover -s tests -v
 git diff --check
 ```
 
-These checks use Python 3.10+ and no external dependencies. GitHub Actions runs the offline suite on Linux and Windows. Add a regression test for behavior changes. For a statement about the platform, link the Microsoft Learn page or name the object and version of the source you read, and mark the rest as a field observation. For changes to instructions, run the relevant [manual scenarios](evals/scenarios.md) and report what you actually tested.
+These checks use Python 3.10+ and no external dependencies. GitHub Actions runs the offline suite on Linux, Windows and macOS. Add a regression test for behavior changes. For a statement about the platform, link the Microsoft Learn page or name the object and version of the source you read, and mark the rest as a field observation. For changes to instructions, run the relevant [manual scenarios](evals/scenarios.md) and report what you actually tested.
 
 With AL Language, CodeCop and a trusted symbol cache you can also compile the snippets in the guides:
 
