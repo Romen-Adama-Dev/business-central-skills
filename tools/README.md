@@ -8,7 +8,7 @@ Compares the standard objects the guides cite against a reviewed index. See [Whe
 
 ## offline_tutor.py · experimental, never run against a real model
 
-Sends a [compact core](core.md), one guide and your question to an [Ollama](https://docs.ollama.com/faq) server on this computer. No answer quality has been measured: no Ollama was installed where this was written, and only the request building, the context budget and the refusals are tested.
+Sends a [compact core](core.md), one guide and your question to an [Ollama](https://docs.ollama.com/faq) server on this computer. No answer quality has been measured: no Ollama was installed where this was written, and only the request building, the context budget and the refusals are tested. On macOS a real Ollama 0.40.15 server with no model pulled bound to `127.0.0.1:11434` only and the script refused the missing model. See the [macOS checks](../evals/results/2026-12-22-macos.md).
 
 ```sh
 OLLAMA_NO_CLOUD=1 ollama serve          # in another terminal, with a model already pulled
