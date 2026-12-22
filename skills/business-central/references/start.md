@@ -42,5 +42,3 @@ Read the code from outside in. The extension adds a control at the end of a grou
 - Exercise: explain why deleting this control leaves customer data intact. Then propose the additional objects and migration questions needed to store a new value.
 
 [Microsoft Learn · Get started with AL](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-get-started)
-
-For every first extension, explain Rec as the page’s current source record alongside the binding, even if the answer is mostly code.
