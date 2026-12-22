@@ -56,6 +56,8 @@ python evals/blind.py tally ../blind                # after the graders wrote ..
 
 Repeat the two run lines for each draw and for Codex. Publish every cell, including ties, regressions, invalid cells and the criteria the current version still fails. Keep the scenario criteria and the answer keys unchanged between versions. A key that turns out to be technically questionable stays as it is and is reported as a limitation.
 
+From v0.5.1 use six draws per cell, the [held-out cases 17 to 20](heldout.md), one grader from each model family and no operator rulings: a response the graders split on fails. A difference is four passes of six.
+
 For v0.5 use the [two additional requests and criteria](results/v0.5-plan.md) unchanged. Case 14 reuses 13 routing for v0.2 and v0.3. For 15 and 16 use pitfalls and engineering respectively on v0.2 and v0.3, and report-run and localization-es from v0.4 onward. Each case has three draws on each client per arm. Keep historical keys and rules unchanged.
 
 ## Fixture scope and sources
