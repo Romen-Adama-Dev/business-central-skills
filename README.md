@@ -1,38 +1,35 @@
 # Business Central Skills
 
-[![Tests](https://github.com/Romen-Adama-Dev/business-central-skills/actions/workflows/tests.yml/badge.svg)](https://github.com/Romen-Adama-Dev/business-central-skills/actions/workflows/tests.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[Español](README.es.md)
-
-An agent skill for **Microsoft Dynamics 365 Business Central** in Claude Code and Codex. Learn AL with a small page extension, check an event signature against local symbols, review an upgrade or plan a recurring workflow with MCP.
-
-One [SKILL.md](skills/business-central/SKILL.md) routes requests to focused guides. Six Python tools run locally. Start with the offline demo without a tenant, credentials or extra packages.
-
-## Install
-
-Use Python 3.10+ and Git. On some systems use `python3` or `py -3` in place of `python`.
+Claude Code · [marketplace](https://code.claude.com/docs/en/discover-plugins)
 
 ```sh
-git clone https://github.com/Romen-Adama-Dev/business-central-skills.git
-cd business-central-skills
-python install.py ~
+claude plugin install business-central --marketplace Romen-Adama-Dev/business-central-skills
 ```
 
-This copies the skill to `~/.claude/skills/business-central` and `~/.agents/skills/business-central`. Replace `~` with an existing project path for a project install. Add `--client claude` or `--client codex` to install one copy. You can also copy the entire [skill folder](skills/business-central/SKILL.md) manually.
-
-Open a new session. Invoke `/business-central` in Claude Code or `$business-central` in Codex. The agent can also match tasks by description. The installer refuses to overwrite an existing destination. After `git pull`, rerun with `--update` to replace the installed copy; local edits in that copy are discarded, so save them first. To uninstall, remove only the installed business-central folder from the selected client.
-
-### Local plugin and discovery
-
-From the clone, Claude Code 2.1.302 validated both manifests and installed the local marketplace plugin in an isolated profile. Use the plugin as an alternative to the Claude copy above. The final command lists one skill, `business-central`, without installing it.
+[Codex](https://developers.openai.com/codex/skills/) · [skills CLI](https://github.com/vercel-labs/skills)
 
 ```sh
-claude plugin validate .
-claude plugin install business-central --marketplace ./
-npx --yes skills add . --list
+npx --yes skills add Romen-Adama-Dev/business-central-skills --skill business-central --agent codex --global --yes
 ```
 
-See the [latest paired evaluation](evals/results/2026-12-21-v0.4.md), the [first one](evals/results/2026-12-21.md) and the [reproduction procedure](evals/run.md) for what was measured separately from installation.
+Pick one. Install Git and the client first, plus Node.js with npx for Codex. PowerShell users can use `npx.cmd`. Both install from main for your user. Avoid duplicating an existing manual install. [Español](README.es.md) · [MIT](LICENSE)
+
+In a fresh session try `/business-central:business-central` in Claude or `$business-central` in Codex and ask “Run the bundled local orders demo and explain what would change without sending anything.” The agent should locate the installed skill directory. Expect four scanned orders, only A100 eligible and zero changes.
+
+Update Claude Code with these commands:
+
+```sh
+claude plugin marketplace update business-central-skills
+claude plugin update business-central@business-central-skills
+```
+
+The terminal examples below use an optional checkout and Python 3.10+.
+
+See the [latest paired evaluation](evals/results/2026-12-22-v0.5.md), the [first one](evals/results/2026-12-21.md) and the [reproduction procedure](evals/run.md) for what was measured separately from installation.
+
+## Local preflight
+
+Examples compiled for runtime 16.0 with BC 28.5 symbols. Also compared 27 contract entries on BC 27.3. From the project use the installed skill path. For Codex run `& "$HOME/.agents/skills/business-central/scripts/doctor.ps1"` in PowerShell or `sh "$HOME/.agents/skills/business-central/scripts/doctor.sh"` on Linux or macOS. For Claude ask the agent to run the active plugin's doctor. [Outputs and recovery](evals/results/v0.5-doctor.md). The experimental container runner can publish to a specially marked local lab.
 
 ## Try it in a minute
 
@@ -88,6 +85,6 @@ The AL helpers use exit code 0 for success, 1 for a failed check, insufficient I
 
 ## Scope and contributions
 
-MCP connectivity and sandbox permissions come from your host and Business Central configuration. The skill does not install a server, grant access, schedule jobs or deploy extensions. Check examples against your runtime. Keep tenant data, private code and credentials out of issues.
+MCP connectivity and sandbox permissions come from your host and Business Central configuration. The skill does not install a server, grant access, schedule jobs or deploy to cloud environments. Check examples against your runtime. Keep tenant data, private code and credentials out of issues.
 
 See the [roadmap](ROADMAP.md), [contributing](CONTRIBUTING.md), [behavior checks](evals/scenarios.md), [design references](ACKNOWLEDGMENTS.md) and the [MIT license](LICENSE). Independent community project.

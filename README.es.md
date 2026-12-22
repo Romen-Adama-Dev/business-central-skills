@@ -1,34 +1,35 @@
 # Business Central Skills
 
-[English](README.md) · [Licencia MIT](LICENSE)
-
-Skill para trabajar con Microsoft Dynamics 365 Business Central desde **Claude Code y Codex**. Puedes empezar con tu primera extensión AL, revisar código, comprobar símbolos, diseñar herramientas MCP y preparar automatizaciones recuperables.
-
-## Instalación
-
-Necesitas Git y Python 3.10 o posterior. Los scripts solo usan la biblioteca estándar.
+Claude Code · [marketplace](https://code.claude.com/docs/en/discover-plugins)
 
 ```sh
-git clone https://github.com/Romen-Adama-Dev/business-central-skills.git
-cd business-central-skills
-python install.py ~
+claude plugin install business-central --marketplace Romen-Adama-Dev/business-central-skills
 ```
 
-Se instala en `~/.claude/skills/business-central` y `~/.agents/skills/business-central`. Para limitar la instalación a un proyecto sustituye `~` por su ruta. Puedes elegir un solo cliente con `--cliente codex` o `--cliente claude`. Si ya existe una copia, el instalador se detiene. Tras un `git pull`, repite con `--update` para sustituir la copia instalada; los cambios locales de esa copia se pierden, así que guárdalos antes.
-
-Abre una sesión nueva y escribe `$business-central` en Codex o `/business-central` en Claude Code. Puedes pedir las explicaciones en castellano.
-
-### Plugin local y descubrimiento
-
-Probamos desde el clon la validación y la instalación del plugin con Claude Code 2.1.302 en un perfil temporal. Es una alternativa a la copia para Claude del instalador Python. El último comando detectó una sola skill, `business-central`, sin instalarla.
+[Codex](https://developers.openai.com/codex/skills/) · [skills CLI](https://github.com/vercel-labs/skills)
 
 ```sh
-claude plugin validate .
-claude plugin install business-central --marketplace ./
-npx --yes skills add . --list
+npx --yes skills add Romen-Adama-Dev/business-central-skills --skill business-central --agent codex --global --yes
 ```
 
-Consulta la [última evaluación comparativa](evals/results/2026-12-21-v0.4.md), la [primera](evals/results/2026-12-21.md) y el [procedimiento](evals/run.md) para distinguir la medición de la prueba de instalación.
+Elige uno. Necesitas Git y el cliente instalado, además de Node.js con npx para Codex. En PowerShell puedes usar `npx.cmd`. Ambos comandos instalan desde main para tu usuario. Evita duplicar una copia manual. [English](README.md) · [MIT](LICENSE)
+
+En una sesión nueva prueba `/business-central:business-central` en Claude o `$business-central` en Codex y pide «Ejecuta la demo local de pedidos incluida y dime qué cambiaría, sin enviar nada». El agente debe encontrar la carpeta de la skill instalada. Espera cuatro pedidos, solo A100 candidato y cero cambios.
+
+Para actualizar Claude Code:
+
+```sh
+claude plugin marketplace update business-central-skills
+claude plugin update business-central@business-central-skills
+```
+
+Los ejemplos de terminal siguientes usan un clon opcional y Python 3.10+.
+
+Consulta la [última evaluación comparativa](evals/results/2026-12-22-v0.5.md), la [primera](evals/results/2026-12-21.md) y el [procedimiento](evals/run.md) para distinguir la medición de la prueba de instalación.
+
+## Diagnóstico local
+
+Ejemplos compilados con runtime 16.0 y símbolos de BC 28.5. También se compararon 27 entradas con BC 27.3. Desde el proyecto, usa la ruta de la skill instalada. En PowerShell ejecuta `& "$HOME/.agents/skills/business-central/scripts/doctor.ps1"` para Codex. En Linux o macOS ejecuta `sh "$HOME/.agents/skills/business-central/scripts/doctor.sh"`. Para Claude pide al agente que ejecute el diagnóstico del plugin activo. [Salidas y recuperación](evals/results/v0.5-doctor.md). El ejecutor de contenedores es experimental y puede publicar solo en el laboratorio local marcado para ello.
 
 ## Prueba sin credenciales
 

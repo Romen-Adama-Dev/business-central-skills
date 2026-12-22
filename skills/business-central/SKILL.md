@@ -8,6 +8,10 @@ license: MIT
 
 Respond in the user's language. Follow the project's terminology, supported runtime and conventions. For beginners, explain each new term at first use, demonstrate one observable change and let them verify it. For experts, start with the constraint or failing evidence and skip introductory material.
 
+From the project, run the installed skill's `scripts/doctor.ps1` (Windows) or `sh scripts/doctor.sh` (Linux/macOS) for build setup. Without Python, review text manually. Without symbols, inspect local declarations and flag external signatures as unverified. Without a compiler, review or draft changes and state that compilation is unverified. For the offline demo run `scripts/preview_followups.py` with the bundled `assets/orders.json --environment demo --company sample --before 2026-03-10` using Python 3.10+.
+
+Examples target AL runtime 16.0. Checked against BC 28.5 symbols with selected contracts also checked on 27.3. Recheck a new version with `scripts/check_release.py --symbols CACHE` before relying on signatures.
+
 ## Select a path
 
 Read only the relevant guides. Combine paths when a change crosses boundaries.
@@ -20,7 +24,12 @@ Read only the relevant guides. Combine paths when a change crosses boundaries.
 | Change tables, pages, reports, APIs or posting code | [Field-tested pitfalls](references/pitfalls.md) | The matching failure case tested |
 | Posting events, commits, locks, numbering, background tasks or retries | [Transactions](references/transactions.md) | Position against the commit, preview, rollback and duplicate each answered |
 | Write tests, fix a bug or claim a result | [Testing and debugging](references/testing.md) | Failing case first, then the run that proves the claim |
-| One-run report layout or Spanish localization | [Report](references/report-run.md) · [Spain](references/localization-es.md) | Verify output and destination |
+| Report or layout | [Layouts](references/report-run.md) | Verify one run and the next default |
+| Spanish localization | [España](references/localization-es.md) | Verify regime, destination and retry |
+| AppSource or PTE | [Distribution](references/distribution.md) | Range, affixes and validation |
+| Diagnose an extension with telemetry | [Telemetry](references/telemetry.md) | Signal, scope and query |
+| Publish a versioned API contract | [API](references/api-contract.md) | Key, permissions and limits |
+| Run AL tests locally | [Disposable container](references/local-tests.md) | Experimental, verify local target first |
 | Slow page, report, loop or API | [Performance](references/performance.md) | Number before, one change, number after |
 | Replace or move published data | [Upgrade example](references/upgrade.md) | Tag scope, rerun and second company tested |
 | Compile, analyze or test without the editor | [Toolchain](references/toolchain.md) | Runtime, compiler, analyzer delta and what was not run |

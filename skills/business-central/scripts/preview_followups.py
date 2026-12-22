@@ -61,7 +61,7 @@ def main():
         rows = json.loads(args.fixture.read_text(encoding="utf-8-sig"))
         result = preview(rows, args.environment, args.company, args.before, args.limit)
     except (ValueError, OSError) as exc:
-        parser.error(str(exc))
+        parser.error(str(exc) + " (environment check: doctor.ps1 or doctor.sh)")
     print(json.dumps(result, indent=2))
 
 

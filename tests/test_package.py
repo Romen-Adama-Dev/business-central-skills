@@ -23,4 +23,4 @@ class Packaging(unittest.TestCase):
     def test_skill_distribution(self):
         for path in SKILL.rglob("*"):
             if path.is_file() and "__pycache__" not in path.parts:
-                self.assertTrue(path.name == "LICENSE" or path.suffix in {".md", ".py", ".yaml", ".json"}, path)
+                self.assertTrue(path.name == "LICENSE" or path.suffix in {".md", ".py", ".yaml", ".json", ".sh", ".ps1"}, path)

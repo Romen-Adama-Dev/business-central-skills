@@ -26,7 +26,7 @@ python evals/run.py claude ../private-run
 python evals/run.py codex ../private-run
 ```
 
-Each invocation runs 28 independent processes. A single pair can be selected with `--cases 12`. The output directory must not already contain results for the selected cells. Do not commit raw output. Use the same CLI executable, account, model, reasoning options, tool restrictions and permissions inside each pair. Reject a pair if the model changes or a tool runs. Do not resume a session or retry a poor answer.
+Each invocation runs 32 independent processes. A single pair can be selected with `--cases 12`. The output directory must not already contain results for the selected cells. Do not commit raw output. Use the same CLI executable, account, model, reasoning options, tool restrictions and permissions inside each pair. Reject a pair if the model changes or a tool runs. Do not resume a session or retry a poor answer.
 
 Each process receives UTF-8 input in a new empty directory. Odd cases start without the skill, even cases with it. Off receives the shared constraint, request and case inputs. On additionally gets the full SKILL.md and the files named in GUIDES in run.py, selected before scoring. The fresh client has no permission to invoke tools for the task. This controls for discovery, filesystem access and prompt leakage. It measures curated context, including its extra length. Cases 07 and 10 measure reasoning over shared inputs, not independent tool execution.
 
@@ -48,13 +48,15 @@ One draw per cell cannot separate an effect from chance. From the second compari
 
 ```sh
 git worktree add ../previous PREVIOUS_REVISION
-python evals/run.py claude ../run-1                 # baseline and current version, cases 01-14
+python evals/run.py claude ../run-1                 # baseline and current version, cases 01-16
 python evals/run.py claude ../prev-1 --arms on --skill ../previous/skills/business-central --guides v0.2
 python evals/blind.py pack ../blind off+new=../run-1 prev=../prev-1
 python evals/blind.py tally ../blind                # after the graders wrote ../blind/grades/*.json
 ```
 
 Repeat the two run lines for each draw and for Codex. Publish every cell, including ties, regressions, invalid cells and the criteria the current version still fails. Keep the scenario criteria and the answer keys unchanged between versions. A key that turns out to be technically questionable stays as it is and is reported as a limitation.
+
+For v0.5 use the [two additional requests and criteria](results/v0.5-plan.md) unchanged. Case 14 reuses 13 routing for v0.2 and v0.3. For 15 and 16 use pitfalls and engineering respectively on v0.2 and v0.3, and report-run and localization-es from v0.4 onward. Each case has three draws on each client per arm. Keep historical keys and rules unchanged.
 
 ## Fixture scope and sources
 

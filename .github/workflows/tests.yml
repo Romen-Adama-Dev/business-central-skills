@@ -5,12 +5,19 @@ permissions:
 
 jobs:
   standalone-al:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: '10.0.x'
       - name: Verify the NuGet compiler and build the sample
         shell: bash
         run: |
@@ -19,7 +26,7 @@ jobs:
           version=18.1.43.24897
           archive="$RUNNER_TEMP/compiler.zip"
           curl -fsSL --retry 3 "https://api.nuget.org/v3-flatcontainer/$package/$version/$package.$version.nupkg" -o "$archive"
-          echo "2923cf51858e1a78c508272e83cd3d73943b318c9fb2e6253b22835683a3c18d  $archive" | sha256sum --check
+          echo "2923cf51858e1a78c508272e83cd3d73943b318c9fb2e6253b22835683a3c18d  $archive" | shasum -a 256 -c -
           unzip -q "$archive" 'tools/net10.0/any/*' -d "$RUNNER_TEMP/compiler"
           python3 skills/business-central/scripts/al_compilar.py examples/standalone --standalone \
             --alc "$RUNNER_TEMP/compiler/tools/net10.0/any/alc.dll" --analyzers none
@@ -28,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         python: ['3.10', '3.13']
     runs-on: ${{ matrix.os }}
     timeout-minutes: 5
