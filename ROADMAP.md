@@ -45,7 +45,7 @@ This started as a study project: how far can a single, lightweight skill take an
 
 Keep optional material behind a single route. Do not bundle models, course copies, compilers or symbols.
 
-- [x] **Learn by building.** The optional [bc-learn](skills/bc-learn/SKILL.md) skill has eleven original labs across the six [MB-820 areas](https://learn.microsoft.com/credentials/certifications/resources/study-guides/mb-820) and a local progress record.
+- [x] **Learn by building.** The optional [bc-learn](skills/bc-learn/SKILL.md) skill has eleven original labs, ten of them with a compiled AL starter, across the six [MB-820 areas](https://learn.microsoft.com/credentials/certifications/resources/study-guides/mb-820) and a local progress record.
 - [ ] **Learn by building, measured.** Test with real learners and check transfer to an unseen project after one week. Nothing about learning has been measured yet.
 - [ ] **v0.6 · Local review before model review.** Generate a file inventory with operation lines, flag likely omitted ApplicationArea and FlowField reads, then ask for counterexamples. Measure false positives on clean controls alongside cases 12 and 13.
 - [x] **Offline tutor, request side.** [tools/offline_tutor.py](tools/README.md) sends a compact core and one guide to a loopback Ollama server and refuses remote hosts and remote models.

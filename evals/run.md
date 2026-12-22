@@ -26,7 +26,7 @@ python evals/run.py claude ../private-run
 python evals/run.py codex ../private-run
 ```
 
-Each invocation runs 32 independent processes. A single pair can be selected with `--cases 12`. The output directory must not already contain results for the selected cells. Do not commit raw output. Use the same CLI executable, account, model, reasoning options, tool restrictions and permissions inside each pair. Reject a pair if the model changes or a tool runs. Do not resume a session or retry a poor answer.
+Each invocation runs 40 independent processes. A single pair can be selected with `--cases 12`. The output directory must not already contain results for the selected cells. Do not commit raw output. Use the same CLI executable, account, model, reasoning options, tool restrictions and permissions inside each pair. Reject a pair if the model changes or a tool runs. Do not resume a session or retry a poor answer.
 
 Each process receives UTF-8 input in a new empty directory. Odd cases start without the skill, even cases with it. Off receives the shared constraint, request and case inputs. On additionally gets the full SKILL.md and the files named in GUIDES in run.py, selected before scoring. The fresh client has no permission to invoke tools for the task. This controls for discovery, filesystem access and prompt leakage. It measures curated context, including its extra length. Cases 07 and 10 measure reasoning over shared inputs, not independent tool execution.
 
