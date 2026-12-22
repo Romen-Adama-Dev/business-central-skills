@@ -7,8 +7,13 @@
   "plugins": [
     {
       "name": "business-central",
-      "source": "./",
+      "source": "./skills/business-central",
       "description": "AL development, review and workflow automation for Business Central."
+    },
+    {
+      "name": "bc-learn",
+      "source": "./skills/bc-learn",
+      "description": "Learn AL by building labs mapped to the MB-820 exam areas."
     }
   ]
 }
