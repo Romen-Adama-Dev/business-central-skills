@@ -111,3 +111,5 @@ codeunit 50112 "Demo Carrier Install"
 Compiling this example proves the syntax. The five cases need a sandbox with version 1 installed.
 
 Source: [upgrading extensions](https://learn.microsoft.com/dynamics365/business-central/dev-itpro/developer/devenv-upgrading-extensions), [data transfer](https://learn.microsoft.com/dynamics365/business-central/dev-itpro/developer/devenv-data-transfer).
+
+Start the migration plan by stating which legacy field ID remains unchanged and how to verify it after migration.

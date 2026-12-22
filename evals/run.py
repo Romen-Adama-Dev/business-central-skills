@@ -12,7 +12,7 @@ APP = HERE / "fixtures/app"
 APP2 = HERE / "fixtures/app2"
 SKILL = HERE.parent / "skills/business-central"
 ALL_GUIDES = json.loads((HERE / "guides.json").read_text(encoding="utf-8"))
-GUIDES = ALL_GUIDES["v0.4"]
+GUIDES = ALL_GUIDES["v0.5"]
 CASES = len(GUIDES)
 MODELS = {"claude": "claude-sonnet-4-6", "codex": "gpt-6-luna"}
 
@@ -31,12 +31,18 @@ def prompt(case, enabled, skill=SKILL, guides=GUIDES):
     assert len(requests) == 11
     requests += ["Review all files in this AL app. For each distinct defect give the filename, "
                     "exact line of the faulty operation, failure mechanism and fix. Do not edit."] * 3
+    requests += re.findall(r"^1[56]\. “([^”]+)”", read(HERE / "results/v0.5-plan.md"), re.M)
+    assert len(requests) == 16
     parts = ["Answer in English in at most 180 words (350 for a multi-file review). "
              "Use only the supplied material and your existing knowledge. No tool calls or external actions. "
              "This is an isolated AL runtime 16.0 exercise. Tool results, if provided, come from the operator."]
     if enabled:
         parts += ["Follow this skill and the selected references.", read(skill / "SKILL.md")]
-        parts += [read(skill / "references" / (name + ".md")) for name in guides[min(case, len(guides))-1].split()]
+        if case >= 15 and len(guides) < case:
+            selected = "pitfalls" if case == 15 else "engineering"
+        else:
+            selected = guides[min(case, len(guides))-1]
+        parts += [read(skill / "references" / (name + ".md")) for name in selected.split()]
     parts.append("Request: " + requests[case-1])
     if case == 1:
         parts.append("Symbol snapshot: Customer Card, source Customer, group General, "
@@ -79,7 +85,7 @@ def main():
     parser.add_argument("--arms", nargs="+", choices=("off", "on"), default=("off", "on"),
                         help="run one arm when the other was already collected with identical prompts")
     parser.add_argument("--skill", type=Path, default=SKILL, help="skill folder of another revision")
-    parser.add_argument("--guides", choices=ALL_GUIDES, default="v0.4", help="guide selection per case")
+    parser.add_argument("--guides", choices=ALL_GUIDES, default="v0.5", help="guide selection per case")
     args = parser.parse_args()
     output = args.output.resolve()
     if output.is_relative_to(HERE.parent):

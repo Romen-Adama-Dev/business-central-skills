@@ -51,3 +51,5 @@ The demo reads synthetic JSON only. A production adapter must bind the tenant th
 Before enabling a job, test as the actual background identity with dialogs unavailable. Move prompts out of business logic, guard optional UI with GuiAllowed and provide actionable errors in the job log. Coordinate platform retries and application retries to avoid multiplying attempts. Start with one sandbox record and verify a second run is harmless.
 
 [Job queue](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-job-queue) · [Task scheduler](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-task-scheduler)
+
+After preview output, state explicitly whether any records, messages or jobs changed, even when the JSON has a mode field.

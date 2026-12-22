@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -10,6 +11,10 @@ import uuid
 
 SKILL = Path(__file__).resolve().parents[1] / "skills/business-central"
 FILES = {
+    "distribution": ["LABCustomerTier.TableExt.al"],
+    "api-contract": ["LABCustomerAPI.Page.al"],
+    "telemetry": ["LABExportTrace.Codeunit.al"],
+    "localization-es": ["LABBookRoute.Codeunit.al"],
     "start": ["DemoCustomerSearch.PageExt.al"],
     "design": ["DemoRateProvider.Interface.al", "DemoFlatRate.Codeunit.al"],
     "upgrade": ["DemoShipmentNote.Table.al", "DemoCarrierUpgrade.Codeunit.al", "DemoCarrierInstall.Codeunit.al"],
@@ -30,6 +35,9 @@ def main():
             "runtime": args.runtime, "idRanges": [{"from": 50100, "to": 50199}],
         }
         (folder / "app.json").write_text(json.dumps(manifest), encoding="utf-8")
+        report = SKILL.parents[1] / "examples/report"
+        for name in ("LayoutLab.Report.al", "LayoutLabExtra.ReportExt.al", "Standard.rdlc", "Compact.rdlc"):
+            shutil.copyfile(report / name, folder / name)
         for guide, names in FILES.items():
             text = (SKILL / "references" / f"{guide}.md").read_text(encoding="utf-8")
             blocks = re.findall(r"```al\n(.*?)```", text, flags=re.S)

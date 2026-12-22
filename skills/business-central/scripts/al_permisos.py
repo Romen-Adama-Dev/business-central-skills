@@ -128,6 +128,9 @@ listed for review. Text analysis only. Test with the real role before release. E
     p.add_argument("--symbols", "--simbolos", type=Path, help=tr("resolve included sets", "resolver conjuntos incluidos"))
     args = p.parse_args(argv)
     raiz = Path(args.raiz).resolve()
+    if args.symbols and not any(args.symbols.glob("*.app")):
+        print(tr("No symbol packages", "No hay paquetes de símbolos"), file=sys.stderr)
+        return 2
     apps = sorted(m.parent for m in raiz.rglob("app.json") if not any(x.startswith(".") for x in m.relative_to(raiz).parts))
     if not apps:
         print(tr("No app.json under {}", "No hay ningún app.json en {}").format(raiz), file=sys.stderr)

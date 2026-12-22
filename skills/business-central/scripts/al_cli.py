@@ -23,7 +23,11 @@ def localized(main):
         args, _ = selector.parse_known_args(argv)
         token = _language.set(args.lang)
         try:
-            return main(argv)
+            status = main(argv)
+            if status == 2:
+                print(tr("Run the dependency check", "Ejecuta el diagnóstico"),
+                      "(scripts/doctor.ps1 or sh scripts/doctor.sh)", file=sys.stderr)
+            return status
         finally:
             _language.reset(token)
     return run

@@ -42,3 +42,5 @@ Use a free ID. The constant price is a teaching fixture in a single currency. Be
 **Contract tests.** Both UI and background callers should receive the same quote for identical inputs. Reject zero and negative weight. A provider timeout must leave the document unchanged. A missing provider must produce a recoverable setup error. Check that the selected implementation cannot bypass company-specific configuration.
 
 [Microsoft Learn · Interfaces in AL](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-interfaces-in-al)
+
+For a design request, give a decision first, without implementation code. Contrast a simple procedure with an interface and test missing setup before expanding the chosen option.

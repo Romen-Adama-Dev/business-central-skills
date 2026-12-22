@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 — Unreleased
+
+- Added one-command marketplace and Codex instructions, environment diagnostics and an offline symbol contract check.
+- Added examples for API contracts, distribution, telemetry and Spanish reporting. The guide compilation now includes the report extension.
+- Added a Windows container runner. Only its rejection paths have been tested. Publication and server tests remain unverified.
+- Added two behavior cases and [isolated trials](evals/results/v0.5-plan.md). Added macOS to the offline and standalone build matrix.
+
 ## 0.4.0 — Unreleased
 
 - [Audited v0.3](evals/results/audit-v0.3.md) and [compared four arms](evals/results/2026-12-21-v0.4.md) with a third review app.

@@ -201,7 +201,7 @@ Use --next TYPE [--count N] for candidate IDs. Warnings alone do not fail a scan
 
     if args.symbols:
         if not any(args.symbols.glob("*.app")):
-            p.error(tr("No packages", "No hay paquetes"))
+            p.error(tr("No packages. Run doctor.ps1 or doctor.sh", "No hay paquetes. Ejecuta doctor.ps1 o doctor.sh"))
         try:
             blocks = list(reservations(args.symbols))
         except (OSError, KeyError, ValueError, ET.ParseError, zipfile.BadZipFile) as exc:
