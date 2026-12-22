@@ -24,7 +24,7 @@ npx --yes skills@1.12.2 add Romen-Adama-Dev/business-central-skills --skill busi
 npx --yes skills@1.12.2 add Romen-Adama-Dev/business-central-skills --skill bc-learn --agent codex --global --yes
 ```
 
-La segunda línea de cada bloque es opcional. Necesitas Git y el cliente, además de Node.js para los comandos de Codex. En PowerShell puedes escribir `npx.cmd`. Cada comando instala solo la carpeta de esa skill, desde main, para tu usuario. Los comandos de Codex copian en `~/.agents/skills`, la carpeta que [Antigravity](https://antigravity.google/docs/skills) documenta también como ubicación compartida. Ese cliente no se ha probado aquí.
+El primer comando necesita una versión de Claude Code con `--marketplace`: la 2.1.302 lo acepta y la 2.1.220 responde `unknown option`. En ese caso ejecuta `claude plugin marketplace add Romen-Adama-Dev/business-central-skills` y después `claude plugin install business-central@business-central-skills`. La segunda línea de cada bloque es opcional. Necesitas Git y el cliente, además de Node.js para los comandos de Codex. En PowerShell puedes escribir `npx.cmd`. Cada comando instala solo la carpeta de esa skill, desde main, para tu usuario. Los comandos de Codex copian en `~/.agents/skills`, la carpeta que [Antigravity](https://antigravity.google/docs/skills) documenta también como ubicación compartida. Ese cliente no se ha probado aquí.
 
 En una sesión nueva prueba `/business-central:business-central` en Claude o `$business-central` en Codex y pide «Ejecuta la demo local de pedidos incluida y dime qué cambiaría, sin enviar nada». Espera cuatro pedidos, solo A100 candidato y cero cambios.
 
@@ -37,7 +37,7 @@ claude plugin update business-central@business-central-skills
 
 Los ejemplos de terminal siguientes usan un clon opcional y Python 3.10+.
 
-Consulta la [última evaluación](evals/results/2026-12-22-v0.5.1.md), la [auditoría que la motivó](evals/results/audit-v0.5.md), la [comparación de 16 casos](evals/results/2026-12-22-v0.5.md), la [primera](evals/results/2026-12-21.md) y el [procedimiento](evals/run.md) para distinguir la medición de la prueba de instalación.
+Consulta la [última evaluación](evals/results/2026-12-22-v0.5.1.md), la [auditoría que la motivó](evals/results/audit-v0.5.md), la [comparación de 16 casos](evals/results/2026-12-22-v0.5.md), la [primera](evals/results/2026-12-21.md) y el [procedimiento](evals/run.md) para distinguir la medición de la prueba de instalación. Lo que se ejecutó en un Mac real está en las [comprobaciones en macOS](evals/results/2026-12-22-macos.md).
 
 ## Diagnóstico local
 

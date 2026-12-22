@@ -157,6 +157,13 @@ class Packaging(unittest.TestCase):
             self.assertEqual((folder / "LICENSE").read_bytes(), (ROOT / "LICENSE").read_bytes())
             self.assertFalse(list(folder.rglob("expected*.json")))
 
+    def test_both_readmes_give_the_install_without_the_marketplace_option(self):
+        # Claude Code 2.1.220 on macOS rejects `plugin install --marketplace`.
+        for name in ("README.md", "README.es.md"):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            self.assertIn("claude plugin marketplace add Romen-Adama-Dev/business-central-skills", text)
+            self.assertIn("claude plugin install business-central@business-central-skills", text)
+
     def test_audit_fixes_stay_fixed(self):
         refs = ROOT / "skills/business-central/references"
         self.assertIn('== "ALLAB0001"', (refs / "telemetry.md").read_text(encoding="utf-8"))

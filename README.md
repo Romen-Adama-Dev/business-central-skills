@@ -24,7 +24,7 @@ npx --yes skills@1.12.2 add Romen-Adama-Dev/business-central-skills --skill busi
 npx --yes skills@1.12.2 add Romen-Adama-Dev/business-central-skills --skill bc-learn --agent codex --global --yes
 ```
 
-The second line of each block is optional. You need Git and the client, plus Node.js for the Codex commands. PowerShell users can write `npx.cmd`. Each command installs only that skill's folder, from main, for your user. The Codex commands copy to `~/.agents/skills`, the folder [Antigravity](https://antigravity.google/docs/skills) documents as its shared location too. That client has not been tested here.
+The first command needs a Claude Code version with `--marketplace`: 2.1.302 accepts it and 2.1.220 answers `unknown option`. There, run `claude plugin marketplace add Romen-Adama-Dev/business-central-skills` and then `claude plugin install business-central@business-central-skills`. The second line of each block is optional. You need Git and the client, plus Node.js for the Codex commands. PowerShell users can write `npx.cmd`. Each command installs only that skill's folder, from main, for your user. The Codex commands copy to `~/.agents/skills`, the folder [Antigravity](https://antigravity.google/docs/skills) documents as its shared location too. That client has not been tested here.
 
 In a fresh session try `/business-central:business-central` in Claude or `$business-central` in Codex and ask “Run the bundled local orders demo and explain what would change without sending anything.” Expect four scanned orders, only A100 eligible and zero changes.
 
@@ -37,7 +37,7 @@ claude plugin update business-central@business-central-skills
 
 The terminal examples below use an optional checkout and Python 3.10+.
 
-See the [latest evaluation](evals/results/2026-12-22-v0.5.1.md), the [audit behind it](evals/results/audit-v0.5.md), the [16-case comparison](evals/results/2026-12-22-v0.5.md), the [first one](evals/results/2026-12-21.md) and the [reproduction procedure](evals/run.md) for what was measured separately from installation.
+See the [latest evaluation](evals/results/2026-12-22-v0.5.1.md), the [audit behind it](evals/results/audit-v0.5.md), the [16-case comparison](evals/results/2026-12-22-v0.5.md), the [first one](evals/results/2026-12-21.md) and the [reproduction procedure](evals/run.md) for what was measured separately from installation. What ran on a real Mac is in the [macOS checks](evals/results/2026-12-22-macos.md).
 
 ## Local preflight
 
