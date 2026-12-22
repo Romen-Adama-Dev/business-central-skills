@@ -121,6 +121,18 @@ class Offline(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("did not report", err)
 
+    def test_the_answer_is_limited_and_a_cut_answer_is_reported(self):
+        # qwen2.5-coder:7b on Ollama 0.40.15 wrote 11,947 tokens into a context of 4,120.
+        self.addCleanup(setattr, Mock, "counts", Mock.counts)
+        Mock.counts = {"prompt_eval_count": 2000, "eval_count": 900, "done_reason": "length"}
+        code, _, err = self.run_tool("x", "--guide", "transactions", "--model", "small", "--host", self.host, "--num-ctx", "4096")
+        self.assertEqual(code, 1)
+        self.assertIn("was cut", err)
+        options = Mock.seen[-1]["options"]
+        prompt = len(Mock.seen[-1]["messages"][0]["content"])
+        self.assertEqual(options["num_predict"], 4096 - prompt // 3)
+        self.assertGreaterEqual(options["num_predict"], offline_tutor.RESERVE)
+
 
 class Learning(unittest.TestCase):
     def test_every_lab_has_goal_starter_hint_and_proof(self):

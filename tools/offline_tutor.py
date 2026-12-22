@@ -71,7 +71,9 @@ def main(argv=None):
         if entry.get("remote_host") or entry.get("remote_model") or "cloud" in entry["name"]:
             raise ValueError("That model runs in the cloud. Choose a local one.")
         answer = call(args.host, "/api/chat", {
-            "model": entry["name"], "stream": False, "options": {"num_ctx": args.num_ctx},
+            "model": entry["name"], "stream": False,
+            # Without a limit the server shifts a full context and can keep writing for minutes.
+            "options": {"num_ctx": args.num_ctx, "num_predict": args.num_ctx - len(text) // CHARS_PER_TOKEN},
             "messages": [{"role": "user", "content": text}]})
     except (ValueError, OSError, urllib.error.URLError, KeyError) as error:
         print("ERROR:", error, file=sys.stderr)
@@ -84,6 +86,9 @@ def main(argv=None):
     elif used + answer.get("eval_count", 0) >= args.num_ctx:
         print(f"WARNING: the context of {args.num_ctx} tokens was filled. Part of the prompt or the answer "
               "was probably cut. Raise --num-ctx.", file=sys.stderr)
+        return 1
+    if answer.get("done_reason") == "length":
+        print("WARNING: the answer reached its token limit and was cut. Raise --num-ctx.", file=sys.stderr)
         return 1
     return 0
 
