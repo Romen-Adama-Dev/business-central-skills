@@ -10,6 +10,7 @@
 - Added the optional `bc-learn` skill with eleven labs and a local progress record. Ten labs have an AL starter, and those compile.
 - Added an offline tutor script for a local Ollama server. It refuses redirects, names that are not loopback literals and guides outside the references folder. Tested against a mock server only.
 - Ran the tools, both installs and the AL builds on a real Mac: [macOS checks](evals/results/2026-12-22-macos.md). Documented the two-step install for Claude Code versions without `--marketplace`.
+- The offline tutor now limits the answer length. Against a real model a full context kept it writing for minutes. It has run against one local model: 2 of 12 held-out answers passed a non-blind grading.
 - Added four held-out cases, six draws per cell and the [v0.5.1 results](evals/results/2026-12-22-v0.5.1.md), including the [audit of v0.5](evals/results/audit-v0.5.md).
 
 ## 0.5.0 — Unreleased

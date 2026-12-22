@@ -6,9 +6,9 @@ Nothing here is installed with a skill.
 
 Compares the standard objects the guides cite against a reviewed index. See [When Business Central changes](../CONTRIBUTING.md#when-business-central-changes).
 
-## offline_tutor.py · experimental, never run against a real model
+## offline_tutor.py · experimental, run against one small model
 
-Sends a [compact core](core.md), one guide and your question to an [Ollama](https://docs.ollama.com/faq) server on this computer. No answer quality has been measured: no Ollama was installed where this was written, and only the request building, the context budget and the refusals are tested. On macOS a real Ollama 0.40.15 server with no model pulled bound to `127.0.0.1:11434` only and the script refused the missing model. See the [macOS checks](../evals/results/2026-12-22-macos.md).
+Sends a [compact core](core.md), one guide and your question to an [Ollama](https://docs.ollama.com/faq) server on this computer. On macOS it answered from `qwen2.5-coder:7b` on Ollama 0.40.15 with only loopback connections in the trace, and 2 of 12 answers passed the held-out criteria in a non-blind grading by one person. See the [macOS checks](../evals/results/2026-12-22-macos.md). The unit tests use a mock server.
 
 ```sh
 OLLAMA_NO_CLOUD=1 ollama serve          # in another terminal, with a model already pulled
@@ -23,7 +23,8 @@ What the script does:
 - It ignores proxy settings and refuses any redirect.
 - It reads guides only from the references folder of the chosen skill.
 - It refuses a model that is not already on the computer or that Ollama marks as remote.
-- It stops before sending when a rough estimate (three characters per token) says the prompt will not fit `--num-ctx`. The estimate can be wrong, so after the answer it reads the server's own token count and exits with 1 when the context was filled.
+- It stops before sending when a rough estimate (three characters per token) says the prompt will not fit `--num-ctx`. The estimate can be wrong, so after the answer it reads the server's own token count and exits with 1 when the context was filled. On the one model tried the estimate was half again the real count.
+- It limits the answer to the context left after the estimated prompt, and exits with 1 when the answer was cut there.
 
 The script asks for a context of 8,192 tokens in every request. [Ollama's own default](https://docs.ollama.com/context-length) depends on the memory of the computer, and a model may support less than what is asked.
 
