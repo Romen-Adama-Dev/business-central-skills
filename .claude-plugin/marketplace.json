@@ -8,12 +8,32 @@
     {
       "name": "business-central",
       "source": "./skills/business-central",
-      "description": "AL development, review and workflow automation for Business Central."
+      "description": "Develop and review Business Central AL extensions, inspect local symbols and plan MCP workflows.",
+      "version": "0.5.1",
+      "author": {
+        "name": "Romén"
+      },
+      "repository": "https://github.com/Romen-Adama-Dev/business-central-skills",
+      "license": "MIT",
+      "strict": false,
+      "skills": [
+        "./"
+      ]
     },
     {
       "name": "bc-learn",
       "source": "./skills/bc-learn",
-      "description": "Learn AL by building labs mapped to the MB-820 exam areas."
+      "description": "Learn Business Central AL by building small labs mapped to the MB-820 exam areas.",
+      "version": "0.5.1",
+      "author": {
+        "name": "Romén"
+      },
+      "repository": "https://github.com/Romen-Adama-Dev/business-central-skills",
+      "license": "MIT",
+      "strict": false,
+      "skills": [
+        "./"
+      ]
     }
   ]
 }

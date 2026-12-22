@@ -116,8 +116,9 @@ class Packaging(unittest.TestCase):
         self.assertEqual([p["name"] for p in market["plugins"]], ["business-central", "bc-learn"])
         for plugin in market["plugins"]:
             folder = ROOT / plugin["source"]
-            manifest = json.loads((folder / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
-            self.assertEqual((manifest["name"], manifest["skills"]), (plugin["name"], ["./"]))
+            self.assertEqual((plugin["strict"], plugin["skills"]), (False, ["./"]))
+            # A plugin manifest inside the folder makes Codex list the skill as name:name.
+            self.assertFalse((folder / ".claude-plugin").exists())
             self.assertIn(f"name: {plugin['name']}\n", (folder / "SKILL.md").read_text(encoding="utf-8"))
             self.assertEqual((folder / "LICENSE").read_bytes(), (ROOT / "LICENSE").read_bytes())
             self.assertFalse(list(folder.rglob("expected*.json")))
