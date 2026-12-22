@@ -6,9 +6,9 @@ Nothing here is installed with a skill.
 
 Compares the standard objects the guides cite against a reviewed index. See [When Business Central changes](../CONTRIBUTING.md#when-business-central-changes).
 
-## offline_tutor.py · experimental, run against one small model
+## offline_tutor.py · experimental, run against two small models
 
-Sends a [compact core](core.md), one guide and your question to an [Ollama](https://docs.ollama.com/faq) server on this computer. On macOS it answered from `qwen2.5-coder:7b` on Ollama 0.40.15 with only loopback connections in the trace, and 2 of 12 answers passed the held-out criteria in a non-blind grading by one person. See the [macOS checks](../evals/results/2026-12-22-macos.md). The unit tests use a mock server.
+Sends a [compact core](core.md), one guide and your question to an [Ollama](https://docs.ollama.com/faq) server on this computer. On macOS it answered from `qwen2.5-coder:7b` on Ollama 0.40.15 with only loopback connections in the trace, and 2 of 12 answers passed the held-out criteria in a non-blind grading by one person. The 14b model passed 0 of 12. See the [macOS checks](../evals/results/2026-12-22-macos.md). The unit tests use a mock server.
 
 ```sh
 OLLAMA_NO_CLOUD=1 ollama serve          # in another terminal, with a model already pulled
