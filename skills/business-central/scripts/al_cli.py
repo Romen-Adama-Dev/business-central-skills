@@ -25,7 +25,7 @@ def localized(main):
         try:
             status = main(argv)
             if status == 2:
-                print(tr("Run the dependency check", "Ejecuta el diagnóstico"),
+                print(tr("If a tool or package is missing, run the dependency check", "Si falta una herramienta o un paquete, ejecuta el diagnóstico"),
                       "(scripts/doctor.ps1 or sh scripts/doctor.sh)", file=sys.stderr)
             return status
         finally:

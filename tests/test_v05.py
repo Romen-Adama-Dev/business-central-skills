@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "skills/business-central/scripts"
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(ROOT / "evals"))
+sys.path.insert(0, str(ROOT / "tools"))
 import check_release
 import doctor
 import run
@@ -93,7 +94,7 @@ class DailyUse(unittest.TestCase):
         ]:
             env = dict(os.environ, DOCKER_CONTEXT="", DOCKER_TLS_VERIFY="", DOCKER_HOST=override)
             result = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "RemoteSigned",
-                                     "-File", str(SCRIPTS / "local-tests.ps1"), "-Container", name,
+                                     "-File", str(ROOT / "examples/local-tests/local-tests.ps1"), "-Container", name,
                                      "-App", "absent", "-Tests", "absent", "-TestAppId",
                                      "00000000-0000-0000-0000-000000000001"],
                                     capture_output=True, env=env, timeout=30)

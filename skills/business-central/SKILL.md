@@ -8,9 +8,7 @@ license: MIT
 
 Respond in the user's language. Follow the project's terminology, supported runtime and conventions. For beginners, explain each new term at first use, demonstrate one observable change and let them verify it. For experts, start with the constraint or failing evidence and skip introductory material.
 
-From the project, run the installed skill's `scripts/doctor.ps1` (Windows) or `sh scripts/doctor.sh` (Linux/macOS) for build setup. Without Python, review text manually. Without symbols, inspect local declarations and flag external signatures as unverified. Without a compiler, review or draft changes and state that compilation is unverified. For the offline demo run `scripts/preview_followups.py` with the bundled `assets/orders.json --environment demo --company sample --before 2026-03-10` using Python 3.10+.
-
-Examples target AL runtime 16.0. Checked against BC 28.5 symbols with selected contracts also checked on 27.3. Recheck a new version with `scripts/check_release.py --symbols CACHE` before relying on signatures.
+Examples target AL runtime 16.0 and were checked against BC 28.5 symbols. When a helper reports a missing dependency, follow [Toolchain](references/toolchain.md) and say which part of the answer stays unverified.
 
 ## Select a path
 
@@ -29,7 +27,6 @@ Read only the relevant guides. Combine paths when a change crosses boundaries.
 | AppSource or PTE | [Distribution](references/distribution.md) | Range, affixes and validation |
 | Diagnose an extension with telemetry | [Telemetry](references/telemetry.md) | Signal, scope and query |
 | Publish a versioned API contract | [API](references/api-contract.md) | Key, permissions and limits |
-| Run AL tests locally | [Disposable container](references/local-tests.md) | Experimental, verify local target first |
 | Slow page, report, loop or API | [Performance](references/performance.md) | Number before, one change, number after |
 | Replace or move published data | [Upgrade example](references/upgrade.md) | Tag scope, rerun and second company tested |
 | Compile, analyze or test without the editor | [Toolchain](references/toolchain.md) | Runtime, compiler, analyzer delta and what was not run |

@@ -86,3 +86,14 @@ Tests cannot run in an online production environment. An HTTP handler for outbou
 ## Related knowledge
 
 [BCQuality](https://github.com/microsoft/BCQuality) holds Microsoft's review knowledge for AL by domain, and [alguidelines.dev](https://alguidelines.dev/docs/agentic-coding/) publishes community rules for agents. Use them for depth on a domain; this skill supplies the workflow, the local tools and the pitfalls.
+
+## When a dependency is missing
+
+From the project, run the installed skill's diagnostic. It only reads.
+
+```sh
+powershell -NoProfile -ExecutionPolicy Bypass -File S/doctor.ps1   # Windows
+sh S/doctor.sh                                                     # Linux or macOS
+```
+
+Without Python, review the text by hand. Without symbols, inspect local declarations and flag external signatures as unverified. Without a compiler, review or draft the change and state that compilation is unverified. The offline demo needs only Python 3.10+: `python S/preview_followups.py S/../assets/orders.json --environment demo --company sample --before 2026-03-10`.

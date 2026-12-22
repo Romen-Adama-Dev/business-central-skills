@@ -15,10 +15,10 @@ foreach ($path in @($App, $Tests)) {
         throw 'Expected an absolute local .app file. Check doctor.ps1 and compile first.'
     }
 }
-if (!(Get-Command docker.exe -ErrorAction SilentlyContinue)) { throw 'Missing Windows Docker engine. See local-tests.md and doctor.ps1.' }
-if (!(Get-Module -ListAvailable BcContainerHelper)) { throw 'Missing BcContainerHelper. See local-tests.md and doctor.ps1.' }
+if (!(Get-Command docker.exe -ErrorAction SilentlyContinue)) { throw 'Missing Windows Docker engine. See the README beside this script.' }
+if (!(Get-Module -ListAvailable BcContainerHelper)) { throw 'Missing BcContainerHelper. See the README beside this script.' }
 $old = $env:DOCKER_HOST
-$result = Join-Path ([IO.Path]::GetTempPath()) ("al-" + [guid]::NewGuid() + ".xml")
+$result = $null
 try {
     $env:DOCKER_HOST = 'npipe:////./pipe/docker_engine'
     $info = docker.exe container inspect $Container | ConvertFrom-Json
@@ -29,6 +29,10 @@ try {
         throw 'Require a running local Windows container labelled bc-skills-disposable=true.'
     }
     Import-Module BcContainerHelper
+    # Run-TestsInBcContainer rejects a result path that is not shared with the container.
+    $shared = Join-Path $bcContainerHelperConfig.hostHelperFolder "Extensions\$Container"
+    if (!(Test-Path -LiteralPath $shared -PathType Container)) { throw 'Container folder not found on this host.' }
+    $result = Join-Path $shared ("al-" + [guid]::NewGuid() + ".xml")
     foreach ($file in @($App, $Tests)) {
         Publish-BcContainerApp -containerName $Container -appFile $file -sync -install -skipVerification *> $null
     }
@@ -48,5 +52,5 @@ try {
     if ($rows | Where-Object { $_.result -ne 'Pass' }) { exit 1 }
 } finally {
     $env:DOCKER_HOST = $old
-    if (Test-Path -LiteralPath $result) { Remove-Item -LiteralPath $result }
+    if ($result -and (Test-Path -LiteralPath $result)) { Remove-Item -LiteralPath $result }
 }
