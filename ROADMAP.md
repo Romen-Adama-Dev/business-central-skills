@@ -2,7 +2,7 @@
 
 This started as a study project: how far can a single, lightweight skill take an assistant on real Business Central work? The plan below is ordered by what makes the skill more trustworthy first and broader second. Items are proposals, not commitments. Open an issue to discuss any of them.
 
-## Now: v0.2, prove it works
+## v0.2, prove it works
 
 - [x] Run every [behavior check](evals/scenarios.md) with and without the written skill context on Claude Code and Codex. See the [results and limitations](evals/results/2026-12-21.md).
 - [x] Add an original AL fixture and [six scored findings](evals/fixtures/expected.json).
@@ -10,9 +10,9 @@ This started as a study project: how far can a single, lightweight skill take an
 - [x] Give the AL helpers English output and help text, keeping the Spanish aliases.
 - [x] Run the compiler helper on Linux in CI against a [standalone sample](examples/standalone/Packing.Codeunit.al) with the NuGet compiler package.
 - [x] Add a [changelog](CHANGELOG.md).
-- [ ] Tag the release after review.
+- Historical note — v0.2 has no release tag. The next published tag after v0.1.0 was v0.5.1.
 
-## Next: v0.3, deeper AL coverage
+## v0.3, deeper AL coverage
 
 - [x] Audit the earlier guides against Microsoft Learn and the Base Application source. See the [findings and the second evaluation](evals/results/2026-12-21-v0.3.md).
 - [x] Symbol lookup: page controls and actions, enum values, permission set contents and report datasets.
@@ -49,7 +49,7 @@ Keep optional material behind a single route. Do not bundle models, course copie
 - [ ] **Learn by building, measured.** Test with real learners and check transfer to an unseen project after one week. Nothing about learning has been measured yet.
 - [ ] **v0.6 · Local review before model review.** Generate a file inventory with operation lines, flag likely omitted ApplicationArea and FlowField reads, then ask for counterexamples. Measure false positives on clean controls alongside cases 12 and 13.
 - [x] **Offline tutor, request side.** [tools/offline_tutor.py](tools/README.md) sends a compact core and one guide to a loopback Ollama server and refuses remote hosts and remote models.
-- [x] **Offline tutor, measured.** Five local models from two families, up to 32B, with a network or syscall trace. The best passed 3 of 24 in a [blind grading by two graders](evals/results/2026-12-23-windows-colab.md#3-offline-tutor-on-a-colab-gpu), all on the performance case. Not recommended.
+- [x] **Offline tutor, measured.** Four models from two families, up to 32B. On Colab Qwen passed 2 of 24 by agreement and 3 after adjudication. Gemma passed 0 of 24. See the [grading details](evals/results/2026-12-23-windows-colab.md#3-offline-tutor-on-a-colab-gpu). All passes were on performance. Not recommended.
 - [ ] **Offline tutor, decide.** Either narrow it to tasks a local model can check, such as finding the guide section and the exact check to run, and measure that, or remove it in v0.6. Do not tune guides to these answers.
 - [x] **[Antigravity](https://antigravity.google/docs/skills/).** Antigravity IDE 2.5.5 on Windows found both skills in `~/.agents/skills`, ran the offline demo and reported the missing symbols. [One session](evals/results/2026-12-23-windows-colab.md#2-antigravity).
 - [ ] **Used for real.** Two weeks of real Business Central tasks with one line each: task, client, whether the skill or a helper helped, got in the way or made no difference. Synthetic cases are all that is measured so far.
