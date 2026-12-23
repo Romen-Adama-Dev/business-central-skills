@@ -2,8 +2,8 @@
 
 Measures [the offline tutor](../../tools/README.md) on held-out cases 17–20 with models too large for the Mac checks, then grades the answers blind.
 
-1. Open [offline_tutor.ipynb](offline_tutor.ipynb) in Colab with a GPU runtime and run all cells. Colab refuses network namespaces, so the notebook records every `connect()` and `sendto()` of Ollama and the tutor with strace, after a positive control. It downloads `tutor-colab.zip`.
-2. Unzip it outside the clone and blind the answers:
+1. Open [offline_tutor.ipynb](offline_tutor.ipynb) in Colab with a GPU runtime and run all cells. It mounts your Google Drive and writes there, so a closed session can resume by running all cells again. Colab refuses network namespaces, so the notebook records every `connect()` and `sendto()` of Ollama and the tutor with strace, after a positive control. It downloads `tutor-colab.zip`.
+2. Unzip it outside the clone (or copy `MyDrive/tutor-colab`) and blind the answers:
 
    ```sh
    python evals/colab/tutor_cases.py pack ANSWERS PACKETS
