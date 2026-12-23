@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.5.1 — Unreleased
+## 0.5.1 — 2026-12-23
+
+- Measured the offline tutor on a Colab GPU with two larger models, a syscall trace and a blind grading by two graders: 3 of 24 and 0 of 24. It stays experimental and is not recommended. See the [Windows and Colab checks](evals/results/2026-12-23-windows-colab.md).
+- Verified on Windows the compiler discovery from the AL extension and `doctor.ps1`, and in Antigravity IDE the discovery of both skills from `~/.agents/skills`, the offline demo and the symbol lookup. Gemini CLI discovers both skills.
+- Added the Colab runner, blind packing and tally in [evals/colab](evals/colab/README.md).
 
 - Fixed the telemetry query, which filtered on an event ID Business Central never emits, and the report check, which did not show the layout of the next run.
 - Fixed the container test runner's result path and moved the runner out of the installed skill. It has still never run against a container.

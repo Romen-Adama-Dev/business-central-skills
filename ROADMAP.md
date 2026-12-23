@@ -49,8 +49,13 @@ Keep optional material behind a single route. Do not bundle models, course copie
 - [ ] **Learn by building, measured.** Test with real learners and check transfer to an unseen project after one week. Nothing about learning has been measured yet.
 - [ ] **v0.6 · Local review before model review.** Generate a file inventory with operation lines, flag likely omitted ApplicationArea and FlowField reads, then ask for counterexamples. Measure false positives on clean controls alongside cases 12 and 13.
 - [x] **Offline tutor, request side.** [tools/offline_tutor.py](tools/README.md) sends a compact core and one guide to a loopback Ollama server and refuses remote hosts and remote models.
-- [ ] **Offline tutor, measured.** Run it against a real local model with a network trace, and grade its answers with the same rubric before recommending it. The [macOS checks](evals/results/2026-12-22-macos.md) ran two models with a socket trace: 2 and 0 of 12 passed, graded non-blind by one person. Not recommended on that evidence.
-- [ ] **[Antigravity](https://antigravity.google/docs/skills/).** Its documentation names `~/.agents/skills`, where the Codex command already installs. Verify discovery, the offline demo and a symbol lookup in that client.
+- [x] **Offline tutor, measured.** Five local models from two families, up to 32B, with a network or syscall trace. The best passed 3 of 24 in a [blind grading by two graders](evals/results/2026-12-23-windows-colab.md#3-offline-tutor-on-a-colab-gpu), all on the performance case. Not recommended.
+- [ ] **Offline tutor, decide.** Either narrow it to tasks a local model can check, such as finding the guide section and the exact check to run, and measure that, or remove it in v0.6. Do not tune guides to these answers.
+- [x] **[Antigravity](https://antigravity.google/docs/skills/).** Antigravity IDE 2.5.5 on Windows found both skills in `~/.agents/skills`, ran the offline demo and reported the missing symbols. [One session](evals/results/2026-12-23-windows-colab.md#2-antigravity).
+- [ ] **Used for real.** Two weeks of real Business Central tasks with one line each: task, client, whether the skill or a helper helped, got in the way or made no difference. Synthetic cases are all that is measured so far.
+- [ ] **Claude directory.** Validate with `claude plugin validate --profile directory --strict` and submit the plugins to the claude.ai directory after a tagged release.
+- [ ] **Local container run.** Run `examples/local-tests` and the upgrade example in a disposable Windows container with Hyper-V isolation.
+- [ ] **CLI-Anything, maybe.** An experiment, not a commitment: compare a generated CLI for BcContainerHelper or the Business Central API with the current helpers.
 - [ ] **Cross-platform development.** Expand the Linux and macOS standalone compiler smoke test to a real dependency cache supplied outside Git. Verify IDE completion and debugging separately from compilation. Keep Windows container tests distinct. The guide examples compiled on a Mac against 27.3 and 28.1 caches, [by hand](evals/results/2026-12-22-macos.md), not in CI.
 
 ## Later: v1.0, beyond one skill
