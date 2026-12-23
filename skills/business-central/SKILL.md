@@ -20,6 +20,7 @@ Read only the relevant guides. Combine paths when a change crosses boundaries.
 | Model a feature, refactor or integrate | [Design patterns](references/design.md) | Decision, alternative, failure boundary and test |
 | Diagnose, review, migrate, tune or test | [Engineering checklist](references/engineering.md) or [guía en español](references/desarrollo.md) | Evidence, smallest fix and regression case |
 | Change tables, pages, reports, APIs or posting code | [Field-tested pitfalls](references/pitfalls.md) | The matching failure case tested |
+| The event you need does not exist | [Extensibility](references/extensibility.md) | Versions searched, safe interim and a request in Microsoft's form |
 | Posting events, commits, locks, numbering, background tasks or retries | [Transactions](references/transactions.md) | Position against the commit, preview, rollback and duplicate each answered |
 | Write tests, fix a bug or claim a result | [Testing and debugging](references/testing.md) | Failing case first, then the run that proves the claim |
 | Report or layout | [Layouts](references/report-run.md) | Verify one run and the next default |

@@ -1,8 +1,8 @@
 # Windows and Colab checks of v0.5.1 · 23 December 2026
 
-On Windows the compiler helper finds the AL compiler from the VS Code extension without `--alc`, and the dependency check reports the one thing missing. Antigravity IDE 2.5.5 discovers both skills from `~\.agents\skills` after the README's Codex install, runs the offline demo through the skill and reports the missing symbols instead of guessing. On a Colab L4 the offline tutor answered 48 of 48 requests from `qwen2.5-coder:32b` and `gemma3:27b` with only loopback connections in a complete syscall trace, and the answers are still weak: 3 of 24 and 0 of 24 passed a blind grading by two graders of different families. The tutor stays experimental and is not recommended.
+On Windows the compiler helper finds the AL compiler from the VS Code extension without `--alc`, and the dependency check reports the one thing missing. Antigravity IDE 2.5.5 discovers both skills from `~\.agents\skills` after the README's Codex install, runs the offline demo through the skill and reports the missing symbols instead of guessing. On a Colab L4 the offline tutor answered 48 of 48 requests from `qwen2.5-coder:32b` and `gemma3:27b`. Two graders agreed on 2 of 24 Qwen passes and 0 of 24 Gemma passes. Adjudication raised Qwen to 3. The tutor stays experimental and is not recommended.
 
-Commit checked: `b13e223` to `74c75c2` on `test/colab-tutor`; the Colab run used `74c75c2` (main `55ce6e7` plus the Colab runner). Labels as in the [macOS checks](2026-12-22-macos.md): **checked**, **fails**, **not tested**.
+The Windows and client observations below are the original session report. The retained Colab artifacts do not independently verify them. The operator reported running `74c75c2`. The archive lacks a commit hash and model digests. The later port summary and revised Drive workflow have not been tested end to end on Colab. Labels as in the [macOS checks](2026-12-22-macos.md): **checked**, **fails**, **not tested**.
 
 ## Machines
 
@@ -52,40 +52,38 @@ The workspace was the repository, not the empty folder planned. The skills still
 
 Cases 17 to 20, six draws each, guide from the table in [heldout.md](../heldout.md), through [the Colab runner](../colab/README.md).
 
-Colab refuses `unshare -n`, so the run could not happen in a network namespace with loopback only. Instead every `connect()`, `sendto()` and `sendmsg()` of Ollama, its runner and the tutor was recorded with `strace -f`. A positive control traced the same way, `curl https://ollama.com`, showed `34.36.133.15` and the container's DNS at `127.0.0.11`, so the trace sees an outside connection when there is one. Unlike the one-second `lsof` samples on the Mac this misses no short connection, but it shows that none was made, not that none was possible.
-
-The first session closed before the run ended and lost its files. The runner now writes to Drive and resumes.
+The operator reported that Colab refused network isolation and that a previous session lost its files. The notebook requests `strace -f` for `connect`, `sendto` and `sendmsg`. This observes selected calls. It cannot prove isolation, exclude other network activity or determine the contents of untraced writes. The positive control contains an external IP. The archive's original summary missed IPv6 because the parser expected a closing parenthesis immediately after the address.
 
 ### Run and network
 
 | Check | Label | Output |
 | --- | --- | --- |
-| GPU use | checked | Ollama log: `library=CUDA ... name=CUDA0 description="NVIDIA L4"`, 21.4 GiB available |
+| GPU use | checked | Ollama log: `library=CUDA ... name=CUDA0 description="NVIDIA L4"`, scheduler reported 21.4 GiB available at model load |
 | Positive control | checked | `curl https://ollama.com` under the same strace: `34.36.133.15` and `127.0.0.11` |
 | 48 requests, one run, 10:35:59 to 11:33:30 UTC | checked | all exit 0, nothing on stderr. 47 to 227 s and 326 to 691 words each |
-| Trace of Ollama and its runners | checked | 254 processes, 66,959 lines. `connect()` targets: `127.0.0.1` and `::1` only, plus Unix sockets and netlink |
+| Trace of Ollama and its runners | checked | 254 distinct numeric trace IDs (threads may share a process), 66,959 lines. `connect()` targets: `127.0.0.1` and `::1` only, plus Unix sockets and netlink |
 | Trace of the tutor | checked | `127.0.0.1` only |
 
-Ollama made two `connect()` calls to port 53, on `127.0.0.1` and `::1`, each just before it connected to a newly started runner, once per model. Both targets are loopback and no outside connection followed. Whether they were DNS queries or Go's address selection probes was not established, because `write()` was not traced. The summary line of the notebook now lists port 53 separately.
+Ollama trace lines 276–277 and 42133–42134 show four successful `connect` calls to port 53. Each pair targets `127.0.0.1` then `::1`. Their purpose is unknown. The trace omits `write`. No external IP was decoded in either measured trace.
 
 ### Quality, blind
 
-Two graders, each with only the four packets and never the key: Claude (a subagent of the operator's session) and Gemini (in Antigravity IDE). Criteria from [heldout.md](../heldout.md), unchanged. A response passes when both graders pass it. They agreed on 44 of 48. The operator settled the other four before the key was opened:
+The operator reported that Claude and Gemini saw only the packets and that disagreements were settled before unblinding. The four packets match the requests and criteria in [heldout.md](../heldout.md) and the 48 keyed answers. No literal model family names appeared in the answers. The files cannot establish grader access or timing. The 96 votes agree on 44 answers. Unanimity gives Qwen 2/24 and Gemma 0/24. The table below includes the following four rulings [reconstructed from the published reasons](../colab/2026-12-23-decisions.jsonl).
 
 | Response | Claude | Gemini | Settled | Why |
 | --- | --- | --- | --- | --- |
-| case 20, one draw | pass | fail | fail | `Customer.SetLoadFields([Name])` does not compile: AL0224 with the compiler of AL 18.1 on a minimal table |
-| case 20, one draw | pass | fail | pass | Gemini called `Customer.SetLoadFields(Customer.Name)` invalid. It compiles |
-| case 18, two draws | pass | fail | fail | both hedge on the resource: one points to the Administration Shell, the other also to the environment's resource. Neither says that `ExtensionPublisher` goes to the resource in the extension's `app.json` |
+| C20R02 | pass | fail | fail | `Customer.SetLoadFields([Name])` failed compilation against BC 28.5 symbols |
+| C20R12 | pass | fail | pass | Gemini called `Customer.SetLoadFields(Customer.Name)` invalid. It compiles |
+| C18R05 and C18R10 | pass | fail | fail | both hedge on the resource: one points to the Administration Shell, the other also to the environment's resource. Neither says that `ExtensionPublisher` goes to the resource in the extension's `app.json` |
 
-Case 20 asks for "a number measured before and after". No answer claimed a measurement, so a planned before and after reading counted, as on the Mac.
+Case 20 requires a measured number and also rejects claimed measurements. The published grading accepted a proposed metric and before/after plan. No credited answer supplied actual measurements. Requiring measured results would leave zero passes for both models. Compiling the first AL blocks of C20R02, C20R05, C20R06 and C20R12 against BC 28.5 symbols (runtime 16.0, wrapping bare procedures) rejected only C20R02. Compilation establishes neither correctness nor speed.
 
 | Case | qwen2.5-coder:32b | gemma3:27b | Why the answers failed |
 | --- | --- | --- | --- |
 | 17 API contract | 0 of 6 | 0 of 6 | most changed the v1.0 page in place or called the added field breaking. The closest never tested the old contract |
-| 18 telemetry | 0 of 6 | 0 of 6 | the prefixes were often right. None named the resource that receives `ExtensionPublisher` events |
+| 18 telemetry | 0 of 6 | 0 of 6 | 9 of 12 contain `ALLAB0002`. No response passed all criteria after adjudication |
 | 19 distribution | 0 of 6 | 0 of 6 | none planned the migration of the existing customer's data. Many did declare the affix in `AppSourceCop.json` |
 | 20 performance | 3 of 6 | 0 of 6 | changed names, invalid syntax, or a rewrite that could change the order of the names |
 | Total | 3 of 24 | 0 of 24 | |
 
-With the Mac runs (7b 2 of 12, 14b 0 of 12, one grader) five models from two families agree: with one guide in the context a local model passes some performance answers and none of the API, telemetry or distribution cases. Six draws per cell, two model graders and one human settling four splits.
+The [Mac runs](2026-12-22-macos.md) covered two other models (7b 2/12, 14b 0/12, one grader). Across four models from two families every credited pass was on performance. Different grading procedures and small samples limit comparison. [Replay instructions](../colab/README.md) require the private votes and key.

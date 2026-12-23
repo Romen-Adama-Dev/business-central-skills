@@ -1,0 +1,4 @@
+{"id": "C18R05", "grade": "FAIL", "reason": "Publisher resource ambiguous."}
+{"id": "C18R10", "grade": "FAIL", "reason": "Environment resource also suggested."}
+{"id": "C20R02", "grade": "FAIL", "reason": "Bracketed Name fails compilation."}
+{"id": "C20R12", "grade": "PASS", "reason": "Qualified Customer.Name compiles."}

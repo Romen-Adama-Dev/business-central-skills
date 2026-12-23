@@ -1,8 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Separate unanimous and adjudicated tutor results, validate packets and correct the trace report.
+- Add a guide for missing events and extensibility requests.
+
 ## 0.5.1 — 2026-12-23
 
-- Measured the offline tutor on a Colab GPU with two larger models, a syscall trace and a blind grading by two graders: 3 of 24 and 0 of 24. It stays experimental and is not recommended. See the [Windows and Colab checks](evals/results/2026-12-23-windows-colab.md).
+- Measured the offline tutor on a Colab GPU with two larger models, a trace of selected calls and two graders. Both passed 2 of 24 and 0 of 24. Adjudication gave 3 and 0. It stays experimental and is not recommended. See the [Windows and Colab checks](evals/results/2026-12-23-windows-colab.md).
 - Verified on Windows the compiler discovery from the AL extension and `doctor.ps1`, and in Antigravity IDE the discovery of both skills from `~/.agents/skills`, the offline demo and the symbol lookup. Gemini CLI discovers both skills.
 - Added the Colab runner, blind packing and tally in [evals/colab](evals/colab/README.md).
 
@@ -12,7 +17,7 @@
 - Each plugin now installs only its skill folder, with its manifest in the marketplace file so Codex keeps the short skill name. The Codex command pins the installer version.
 - Moved the setup paragraph out of SKILL.md and the release checker to tools/.
 - Added the optional `bc-learn` skill with eleven labs and a local progress record. Ten labs have an AL starter, and those compile.
-- Added an offline tutor script for a local Ollama server. It refuses redirects, names that are not loopback literals and guides outside the references folder. Tested against a mock server only.
+- Added an offline tutor script for a local Ollama server. It refuses redirects, names that are not loopback literals and guides outside the references folder. Unit tests use a mock server.
 - Ran the tools, both installs and the AL builds on a real Mac: [macOS checks](evals/results/2026-12-22-macos.md). Documented the two-step install for Claude Code versions without `--marketplace`.
 - The offline tutor now limits the answer length. Against a real model a full context kept it writing for minutes. It has run against two local models: 2 and 0 of 12 held-out answers passed a non-blind grading.
 - Added four held-out cases, six draws per cell and the [v0.5.1 results](evals/results/2026-12-22-v0.5.1.md), including the [audit of v0.5](evals/results/audit-v0.5.md).
