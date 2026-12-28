@@ -4,6 +4,7 @@
 
 - Separate unanimous and adjudicated tutor results, validate packets and correct the trace report.
 - Add a guide for missing events and extensibility requests.
+- Add the checks for an app that is ready to publish from VS Code: folder to open, launch configuration, version conflict and order when splitting an app.
 
 ## 0.5.1 — 2026-12-23
 

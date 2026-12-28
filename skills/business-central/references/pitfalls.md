@@ -54,8 +54,17 @@ Each item compiled cleanly and failed later in a real per-tenant extension. Read
 - **Table extension and report extension names are limited to 30 characters** (*docs*). A permission set name is limited to 20 when it is assignable and 30 otherwise.
 - **An extension published from VS Code is a development install.** It is uninstalled when the sandbox is upgraded or relocated, data kept (*docs*). Online, uploading through Extension Management is deprecated from 2026 wave 1 in favor of the admin center (*docs*).
 
+## Ready to publish from VS Code
+
+A repository that compiles from the command line can still be impossible to publish from the editor. Before handing over a new or moved app, check these four.
+
+- **VS Code must open the folder that holds `app.json`.** With the app in `app/`, opening the repository root leaves the AL extension without a project. Commit a `.code-workspace` with relative paths to `app` and `test` and tell the user to open that file. [Multi-root workspaces](https://learn.microsoft.com/dynamics365/business-central/dev-itpro/developer/devenv-multiroot-workspaces) are supported (*docs*).
+- **A new app needs its own launch configuration.** Put `launch.json` in the `.vscode` folder beside `app.json`, or a `launch` property in the workspace file; the local file wins (*docs*). When copying it from another app, review the environment, `startupObjectId` and `schemaUpdateMode`: `Synchronize` is the default (*docs*), and an inherited `ForceSync` carries its data loss risk into the new app.
+- **"Cannot install the extension ... because a newer version ... was already installed" usually means the wrong branch.** Compare `version` in app.json with the installed one, then check the current branch and how far it is behind. Switch to the up-to-date branch instead of raising the version of old code, which would publish a regression.
+- **When a module moves to its own app, publish the old app without it first.** Otherwise both copies run together and can create the same document twice. The new tables start empty, so plan the setup data before the user opens the page.
+
 ## Handoff
 
-Report four states separately: what compiled, what was published and where, which tests were executed with their result, and what remains unverified. Label any cause deduced from reading code that was never reproduced with data.
+For a new app, include the file or folder to open, the target environment and the publishing order. Report four states separately: what compiled, what was published and where, which tests were executed with their result, and what remains unverified. Label any cause deduced from reading code that was never reproduced with data.
 
 Sources: [performance for developers](https://learn.microsoft.com/dynamics365/business-central/dev-itpro/performance/performance-developer), [try methods](https://learn.microsoft.com/dynamics365/business-central/dev-itpro/developer/devenv-handling-errors-using-try-methods), [ApplicationArea](https://learn.microsoft.com/dynamics365/business-central/dev-itpro/developer/properties/devenv-applicationarea-property), [promoted actions](https://learn.microsoft.com/dynamics365/business-central/dev-itpro/developer/devenv-promoted-actions), [report extensions](https://learn.microsoft.com/dynamics365/business-central/dev-itpro/developer/devenv-report-ext-object), [retaining data](https://learn.microsoft.com/dynamics365/business-central/dev-itpro/developer/devenv-retaining-data-after-publishing), [deploying a tenant customization](https://learn.microsoft.com/dynamics365/business-central/dev-itpro/developer/devenv-deploy-tenant-customization).
